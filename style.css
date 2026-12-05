@@ -87,6 +87,14 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 .row-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
 .hint { color: var(--muted); font-size: .9rem; }
 
+/* Update banner */
+.update-banner {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center;
+  padding: .6rem 1rem; background: #fff1cc; border-bottom: 1px solid #e0c766;
+}
+.update-banner .btn { padding: .35rem .9rem; }
+
 /* Quiz */
 .quiz-head { display: flex; justify-content: space-between; font-weight: 600; }
 .progress { height: 6px; background: #e3e6dc; border-radius: 3px; margin: .5rem 0 1rem; overflow: hidden; }

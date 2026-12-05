@@ -475,10 +475,53 @@
       if (pos >= 0) choose(pos);
     });
 
-    // Service worker works only over http(s); opening index.html from disk still works, just without offline cache.
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+    registerServiceWorker();
+  }
+
+  // --- service worker + update detection ---
+  // Works only over http(s); opening index.html from disk still works, just without offline cache.
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // A waiting worker means a new version is installed and ready.
+      // Without an existing controller this is the first install, not an update.
+      const offer = (worker) => {
+        if (!worker || !navigator.serviceWorker.controller) return;
+        onUpdateReady(worker);
+      };
+      offer(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed') offer(nw);
+        });
+      });
+      // Check for a new version on start, when the tab comes back, and every 30 min.
+      const check = () => reg.update().catch(() => { /* offline */ });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => { /* offline cache is optional */ });
+  }
+
+  function onUpdateReady(worker) {
+    const apply = () => worker.postMessage('SKIP_WAITING'); // controllerchange then reloads the page
+    // Outside of a running test reload right away; during a test ask first so progress is not lost.
+    const inQuiz = !$('screen-quiz').hidden;
+    if (!inQuiz) {
+      apply();
+      return;
     }
+    $('update-banner').hidden = false;
+    $('update-reload').onclick = apply;
   }
 
   init();

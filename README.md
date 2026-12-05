@@ -21,4 +21,4 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 
 ## Aktualizacja pytań
 1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
-2. Zwiększ `CACHE` w `sw.js` (np. `tsw2026-v2`), inaczej użytkownicy offline zostaną przy starej wersji.
+2. Zwiększ `CACHE` w `sw.js` (np. `tsw2026-v4`) przy każdej zmianie plików. Aplikacja wykrywa nową wersję: poza testem przeładowuje się sama, w trakcie testu pokazuje pasek „Przeładuj”.
