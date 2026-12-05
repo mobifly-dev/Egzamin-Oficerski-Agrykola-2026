@@ -21,4 +21,4 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 
 ## Aktualizacja pytań
 1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
-2. Podbij wersję: `./bump-version.sh 1.7.0` (zmienia meta `app-version` i `?v=` przy plikach w `index.html`; `sw.js` bierze wersję z adresu). Aplikacja wykryje nową wersję i pokaże pasek „Przeładuj”, który czyści cache i przeładowuje stronę. Wersja jest widoczna w prawym górnym rogu.
+2. Podbij wersję: `./bump-version.sh 1.7.1` (ustawia `APP_VERSION` w `app.js`, `?v=` przy plikach w `index.html` i `version.json`). Aplikacja co 10 min i po powrocie do karty pobiera `version.json` z pominięciem cache; jeśli wersja na serwerze różni się od działającej, pokazuje pasek „Przeładuj”. Kliknięcie wyrejestrowuje SW, czyści cache i ładuje stronę od nowa. Wersja jest widoczna w prawym górnym rogu.

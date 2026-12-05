@@ -1,6 +1,6 @@
-// Offline cache. The version comes from the registration URL (sw.js?v=X.Y.Z, set from
-// <meta name="app-version"> in index.html), so a version bump changes the SW URL,
-// triggers an update and creates a fresh cache.
+// Offline cache only. The version comes from the registration URL (sw.js?v=X.Y.Z, set from
+// APP_VERSION in app.js), so a version bump creates a fresh cache.
+// Update detection is done by app.js via version.json, which is never cached here.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = 'tsw2026-' + VERSION;
 const q = '?v=' + VERSION;
@@ -29,6 +29,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Version check must always hit the network.
+  if (new URL(req.url).pathname.endsWith('/version.json')) return;
 
   // Page navigation: network first (always the newest index.html when online,
   // which references versioned assets), cached copy when offline.

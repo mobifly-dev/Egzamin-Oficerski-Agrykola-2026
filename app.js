@@ -478,43 +478,46 @@
     $('app-version').textContent = 'v' + APP_VERSION;
     $('update-reload').addEventListener('click', hardReload);
     registerServiceWorker();
+    startVersionChecks();
   }
 
   // --- service worker + update detection ---
-  // Works only over http(s); opening index.html from disk still works, just without offline cache.
-  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || 'dev';
+  // Set by bump-version.sh together with version.json and ?v= in index.html.
+  const APP_VERSION = '1.7.0';
+  const VERSION_URL = 'version.json';
 
+  // Offline cache only; update detection does not depend on the SW lifecycle.
+  // Works only over http(s); opening index.html from disk still works, just without offline cache.
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+    navigator.serviceWorker.register('sw.js?v=' + APP_VERSION).catch(() => { /* optional */ });
+  }
 
-    navigator.serviceWorker.register('sw.js?v=' + APP_VERSION).then((reg) => {
-      // A new worker that finished installing while this page is controlled = new version.
-      // Without an existing controller this is the first install, not an update.
-      const offer = (worker) => {
-        if (worker && navigator.serviceWorker.controller) showUpdateBanner();
-      };
-      offer(reg.waiting);
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed') offer(nw);
-        });
-      });
-      // Check for a new version when the tab comes back and every 30 min.
-      const check = () => reg.update().catch(() => { /* offline */ });
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-      setInterval(check, 30 * 60 * 1000);
-    }).catch(() => { /* offline cache is optional */ });
+  // Banner rule: shown only when version.json on the server differs from APP_VERSION
+  // of the code running now. After a reload both match, so the banner cannot loop.
+  // no-store + a unique query skips the HTTP cache (GitHub Pages: max-age=600);
+  // sw.js never caches version.json.
+  function checkVersion() {
+    if (!location.protocol.startsWith('http')) return;
+    fetch(VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.version && data.version !== APP_VERSION) $('update-banner').hidden = false;
+      })
+      .catch(() => { /* offline */ });
+  }
+
+  function startVersionChecks() {
+    // Drop the cache-busting ?r= added by hardReload from the address bar.
+    if (/[?&]r=/.test(location.search)) history.replaceState(null, '', location.pathname);
+    checkVersion();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+    setInterval(checkVersion, 10 * 60 * 1000);
   }
 
   // Always ask: an automatic reload would drop a running test or the result screen.
-  function showUpdateBanner() {
-    $('update-banner').hidden = false;
-  }
-
-  // Simplest reliable update: drop every SW registration and cache, then reload.
-  // The reload fetches the newest index.html, which registers the new SW and rebuilds the cache.
+  // Click: hide banner, drop every SW registration and cache, then load the page under
+  // a new URL so neither the SW nor the HTTP cache can serve the old index.html.
   async function hardReload() {
     $('update-banner').hidden = true;
     try {
@@ -527,7 +530,7 @@
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
     } catch (e) { /* reload anyway */ }
-    location.reload();
+    location.replace(location.pathname + '?r=' + Date.now());
   }
 
   init();
