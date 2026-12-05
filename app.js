@@ -483,7 +483,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.7.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
@@ -502,7 +502,9 @@
     fetch(VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data && data.version && data.version !== APP_VERSION) $('update-banner').hidden = false;
+        const remote = data && data.version;
+        console.log('[TSW] version check: running =', APP_VERSION, ', server =', remote);
+        if (remote && remote !== APP_VERSION) $('update-banner').hidden = false;
       })
       .catch(() => { /* offline */ });
   }

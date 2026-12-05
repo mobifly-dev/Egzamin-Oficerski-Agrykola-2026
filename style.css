@@ -90,6 +90,10 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 .hint { color: var(--muted); font-size: .9rem; }
 
 /* Update banner */
+/* The hidden attribute must win over component display rules (e.g. display:flex below),
+   otherwise el.hidden = true has no visual effect. */
+[hidden] { display: none !important; }
+
 .update-banner {
   position: sticky; top: 0; z-index: 10;
   display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center;
