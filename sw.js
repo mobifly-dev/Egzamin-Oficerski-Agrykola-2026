@@ -1,6 +1,6 @@
 // Offline cache: cache-first for app files. Bump CACHE when any file changes
 // (e.g. after regenerating questions.js), otherwise users keep the old version.
-const CACHE = 'tsw2026-v3';
+const CACHE = 'tsw2026-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'questions.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {

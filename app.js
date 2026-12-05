@@ -514,12 +514,7 @@
 
   function onUpdateReady(worker) {
     const apply = () => worker.postMessage('SKIP_WAITING'); // controllerchange then reloads the page
-    // Outside of a running test reload right away; during a test ask first so progress is not lost.
-    const inQuiz = !$('screen-quiz').hidden;
-    if (!inQuiz) {
-      apply();
-      return;
-    }
+    // Always ask: an automatic reload would drop a running test or the result screen.
     $('update-banner').hidden = false;
     $('update-reload').onclick = apply;
   }
