@@ -491,11 +491,12 @@
     });
 
     navigator.serviceWorker.register('sw.js').then((reg) => {
+      swReg = reg;
       // A waiting worker means a new version is installed and ready.
       // Without an existing controller this is the first install, not an update.
       const offer = (worker) => {
         if (!worker || !navigator.serviceWorker.controller) return;
-        onUpdateReady(worker);
+        onUpdateReady();
       };
       offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -512,11 +513,37 @@
     }).catch(() => { /* offline cache is optional */ });
   }
 
-  function onUpdateReady(worker) {
-    const apply = () => worker.postMessage('SKIP_WAITING'); // controllerchange then reloads the page
+  let swReg = null;
+
+  function onUpdateReady() {
     // Always ask: an automatic reload would drop a running test or the result screen.
     $('update-banner').hidden = false;
-    $('update-reload').onclick = apply;
+    $('update-reload').onclick = applyUpdate;
+  }
+
+  // Gotcha: the worker captured when the banner appeared can become "redundant"
+  // (e.g. a newer version was installed meanwhile), and postMessage to it does nothing.
+  // So take reg.waiting at click time, and if no controllerchange follows quickly,
+  // fall back to a hard reload: unregister the SW, drop all caches, reload from network.
+  function applyUpdate() {
+    $('update-banner').hidden = true;
+    const waiting = swReg && swReg.waiting;
+    if (waiting) {
+      waiting.postMessage('SKIP_WAITING'); // controllerchange handler reloads the page
+      setTimeout(hardReload, 2000);
+    } else {
+      hardReload();
+    }
+  }
+
+  async function hardReload() {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (e) { /* reload anyway */ }
+    location.reload();
   }
 
   init();
