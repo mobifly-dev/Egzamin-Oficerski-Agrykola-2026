@@ -63,6 +63,24 @@
 
   // --- dom helpers ---
   const $ = (id) => document.getElementById(id);
+  // Question text may contain *(...)* - our own clarifications added to the official PDF wording.
+  // Rendered as <em> via DOM nodes (no innerHTML, so question text can never inject markup).
+  const NOTE_RE = /\*(\([^*]+\))\*/g;
+  function plainQuestion(text) {
+    return text.replace(NOTE_RE, '$1');
+  }
+  function questionNodes(target, text, prefix) {
+    if (prefix) target.appendChild(document.createTextNode(prefix));
+    let last = 0;
+    text.replace(NOTE_RE, (m, inner, idx) => {
+      target.appendChild(document.createTextNode(text.slice(last, idx)));
+      target.appendChild(el('em', null, inner));
+      last = idx + m.length;
+      return m;
+    });
+    target.appendChild(document.createTextNode(text.slice(last)));
+    return target;
+  }
   function el(tag, cls, text) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -154,7 +172,8 @@
     $('q-section').textContent = item.q.section;
 
     const qText = $('q-text');
-    qText.textContent = item.q.question;
+    qText.textContent = '';
+    questionNodes(qText, item.q.question);
     if (settings.showStatus) qText.appendChild(statusBadge(item.q.status));
 
     const box = $('q-answers');
@@ -256,7 +275,7 @@
     wrongItems.forEach((it) => {
       const li = el('li');
       const head = el('p', null);
-      head.appendChild(el('strong', null, it.q.question));
+      head.appendChild(questionNodes(el('strong'), it.q.question));
       head.appendChild(statusBadge(it.q.status));
       li.appendChild(head);
       const yourPos = it.order.indexOf(it.chosen);
@@ -361,14 +380,14 @@
     let lastSection = null;
     QUESTIONS.forEach((q) => {
       if (sec && q.section !== sec) return;
-      if (term && !(q.question + ' ' + q.answers.join(' ')).toLowerCase().includes(term)) return;
+      if (term && !(plainQuestion(q.question) + ' ' + q.answers.join(' ')).toLowerCase().includes(term)) return;
       if (q.section !== lastSection) {
         lastSection = q.section;
         list.appendChild(el('h2', 'browse-section-title', q.section));
       }
       shown++;
       const item = el('div', 'browse-item');
-      const head = el('p', 'q', q.id + '. ' + q.question);
+      const head = questionNodes(el('p', 'q'), q.question, q.id + '. ');
       head.appendChild(statusBadge(q.status));
       item.appendChild(head);
       const ul = el('ul');
@@ -483,7 +502,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.7.4';
+  const APP_VERSION = '1.8.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
