@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3b4a2f">
+  <title>Egzamin oficerski TSW 2026 - test ABCD</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Egzamin oficerski TSW 2026</h1>
+    <button type="button" class="btn-link" id="btn-home" hidden>Menu</button>
+  </header>
+
+  <main>
+    <!-- Start screen -->
+    <section id="screen-start" class="screen">
+      <div class="mode-list">
+        <button type="button" class="mode" data-mode="full">
+          <strong>Pełny test</strong>
+          <span>Wszystkie pytania ze wszystkich działów (<span id="count-all"></span>)</span>
+        </button>
+        <button type="button" class="mode" data-mode="exam50">
+          <strong>Test Oficerski - 50 pytań</strong>
+          <span>50 losowych pytań ze wszystkich działów. Zaliczenie od 33 poprawnych.</span>
+        </button>
+        <button type="button" class="mode" data-mode="custom">
+          <strong>Test własny</strong>
+          <span>Wybierz działy, liczbę pytań i filtry.</span>
+        </button>
+      </div>
+
+      <form id="custom-form" class="card" hidden>
+        <fieldset>
+          <legend>Działy</legend>
+          <div id="section-list" class="checks"></div>
+          <div class="row-actions">
+            <button type="button" class="btn-link" id="sections-all">Zaznacz wszystkie</button>
+            <button type="button" class="btn-link" id="sections-none">Odznacz wszystkie</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Opcje</legend>
+          <label>Liczba pytań (0 = wszystkie z wybranych działów)
+            <input type="number" id="custom-count" min="0" value="0">
+          </label>
+          <label class="check"><input type="checkbox" id="custom-shuffle-q"> Losuj kolejność pytań</label>
+          <label class="check"><input type="checkbox" id="custom-skip-ds"> Pomiń pytania [DS] (do sprawdzenia)</label>
+          <label class="check"><input type="checkbox" id="custom-only-wrong"> Tylko pytania z błędami z poprzednich podejść</label>
+        </fieldset>
+        <p class="hint" id="custom-available"></p>
+        <button type="submit" class="btn">Rozpocznij</button>
+      </form>
+
+      <div class="card settings">
+        <h2>Ustawienia</h2>
+        <label class="check"><input type="checkbox" id="set-feedback"> Pokazuj poprawne / niepoprawne odpowiedzi po wyborze</label>
+        <label class="check"><input type="checkbox" id="set-shuffle-a"> Losuj kolejność odpowiedzi A-D</label>
+        <label class="check"><input type="checkbox" id="set-status"> Pokazuj status pytania [P] / [PR] / [DS]</label>
+      </div>
+
+      <div class="card" id="history-card" hidden>
+        <h2>Ostatnie podejścia</h2>
+        <ol id="history-list" class="history"></ol>
+        <button type="button" class="btn-link" id="history-clear">Wyczyść historię</button>
+      </div>
+    </section>
+
+    <!-- Question screen -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="quiz-head">
+        <span id="q-progress"></span>
+        <span class="score"><span class="ok" id="q-ok">0</span> / <span class="bad" id="q-bad">0</span></span>
+        <span id="q-timer">00:00</span>
+      </div>
+      <div class="progress"><div id="q-bar"></div></div>
+      <p class="q-section" id="q-section"></p>
+      <h2 class="q-text" id="q-text"></h2>
+      <div class="answers" id="q-answers"></div>
+      <p class="hint">Klawiatura: A-D lub 1-4.</p>
+    </section>
+
+    <!-- Result screen -->
+    <section id="screen-result" class="screen" hidden>
+      <div class="card result-summary">
+        <p id="r-verdict" class="verdict"></p>
+        <p class="big"><span id="r-ok"></span> / <span id="r-total"></span> (<span id="r-pct"></span>%)</p>
+        <p>Poprawne: <span class="ok" id="r-ok2"></span> · Błędne: <span class="bad" id="r-bad"></span> · Czas: <span id="r-time"></span></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="r-retry-wrong">Powtórz tylko błędne</button>
+          <button type="button" class="btn btn-secondary" id="r-again">Ten sam tryb jeszcze raz</button>
+          <button type="button" class="btn btn-secondary" id="r-menu">Menu</button>
+        </div>
+      </div>
+      <h2 id="r-wrong-title">Pytania z błędami</h2>
+      <ol id="r-wrong" class="wrong-list"></ol>
+    </section>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

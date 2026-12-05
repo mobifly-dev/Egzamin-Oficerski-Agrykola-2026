@@ -1,0 +1,398 @@
+(function () {
+  'use strict';
+
+  const QUESTIONS = window.QUESTIONS || [];
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const FEEDBACK_DELAY_MS = 3000; // time the highlighted answer stays visible before the next question
+  const NO_FEEDBACK_DELAY_MS = 250;
+  const EXAM_SIZE = 50;
+  const EXAM_PASS = 33;
+  const HISTORY_LIMIT = 20;
+
+  const STORE = {
+    settings: 'tsw2026.settings',
+    history: 'tsw2026.history',
+    wrongIds: 'tsw2026.wrongIds'
+  };
+
+  const DEFAULT_SETTINGS = { feedback: true, shuffleAnswers: false, showStatus: false };
+
+  // --- storage helpers (localStorage may be unavailable, e.g. private mode) ---
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+  }
+
+  const settings = Object.assign({}, DEFAULT_SETTINGS, load(STORE.settings, {}));
+
+  // --- dom helpers ---
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function show(screen) {
+    ['screen-start', 'screen-quiz', 'screen-result'].forEach((id) => { $(id).hidden = id !== screen; });
+    $('btn-home').hidden = screen === 'screen-start';
+    window.scrollTo(0, 0);
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function fmtTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function statusBadge(status) {
+    return el('span', 'status status-' + status, '[' + status + ']');
+  }
+
+  const SECTIONS = [...new Set(QUESTIONS.map((q) => q.section))];
+
+  // --- quiz state ---
+  let state = null;
+  let timerId = null;
+  let nextId = null;
+
+  // Builds the per-attempt item list. Answer order is shuffled here (not in the data)
+  // so the stored "correct" index always refers to the original order.
+  function buildItems(questions) {
+    return questions.map((q) => {
+      const order = settings.shuffleAnswers ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3];
+      return { q, order, chosen: null };
+    });
+  }
+
+  function startQuiz(mode, questions, meta) {
+    if (!questions.length) {
+      alertBox('Brak pytań spełniających wybrane kryteria.');
+      return;
+    }
+    clearTimers();
+    state = {
+      mode,
+      meta: meta || {},
+      source: questions.slice(),
+      items: buildItems(questions),
+      index: 0,
+      ok: 0,
+      bad: 0,
+      started: Date.now(),
+      locked: false
+    };
+    show('screen-quiz');
+    timerId = setInterval(updateTimer, 1000);
+    updateTimer();
+    renderQuestion();
+  }
+
+  function clearTimers() {
+    if (timerId) clearInterval(timerId);
+    if (nextId) clearTimeout(nextId);
+    timerId = null;
+    nextId = null;
+  }
+
+  function elapsed() {
+    return Math.round((Date.now() - state.started) / 1000);
+  }
+  function updateTimer() {
+    if (state) $('q-timer').textContent = fmtTime(elapsed());
+  }
+
+  function renderQuestion() {
+    const item = state.items[state.index];
+    const total = state.items.length;
+    $('q-progress').textContent = (state.index + 1) + ' / ' + total;
+    $('q-bar').style.width = ((state.index) / total * 100) + '%';
+    $('q-ok').textContent = state.ok;
+    $('q-bad').textContent = state.bad;
+    $('q-section').textContent = item.q.section;
+
+    const qText = $('q-text');
+    qText.textContent = item.q.question;
+    if (settings.showStatus) qText.appendChild(statusBadge(item.q.status));
+
+    const box = $('q-answers');
+    box.replaceChildren();
+    item.order.forEach((origIdx, pos) => {
+      const b = el('button', 'answer');
+      b.type = 'button';
+      b.dataset.orig = String(origIdx);
+      b.appendChild(el('span', 'letter', LETTERS[pos] + ')'));
+      b.appendChild(el('span', 'text', item.q.answers[origIdx]));
+      b.addEventListener('click', () => choose(pos));
+      box.appendChild(b);
+    });
+    state.locked = false;
+  }
+
+  function choose(pos) {
+    if (!state || state.locked) return;
+    state.locked = true;
+    const item = state.items[state.index];
+    const origIdx = item.order[pos];
+    item.chosen = origIdx;
+    const correct = origIdx === item.q.correct;
+    if (correct) state.ok++; else state.bad++;
+    $('q-ok').textContent = state.ok;
+    $('q-bad').textContent = state.bad;
+
+    const buttons = $('q-answers').querySelectorAll('.answer');
+    buttons.forEach((b) => { b.disabled = true; });
+
+    if (settings.feedback) {
+      buttons.forEach((b) => {
+        const o = Number(b.dataset.orig);
+        if (o === item.q.correct) b.classList.add('is-correct');
+        else if (o === origIdx) b.classList.add('is-wrong');
+      });
+    }
+    nextId = setTimeout(nextQuestion, settings.feedback ? FEEDBACK_DELAY_MS : NO_FEEDBACK_DELAY_MS);
+  }
+
+  function nextQuestion() {
+    nextId = null;
+    state.index++;
+    if (state.index >= state.items.length) finish();
+    else renderQuestion();
+  }
+
+  function finish() {
+    clearTimers();
+    const total = state.items.length;
+    const pct = Math.round(state.ok / total * 100);
+    const time = elapsed();
+    const wrongItems = state.items.filter((it) => it.chosen !== it.q.correct);
+
+    // Wrong-question pool used by "Tylko pytania z błędami": add new mistakes,
+    // remove questions answered correctly this time.
+    const pool = new Set(load(STORE.wrongIds, []));
+    state.items.forEach((it) => {
+      if (it.chosen === it.q.correct) pool.delete(it.q.id); else pool.add(it.q.id);
+    });
+    save(STORE.wrongIds, [...pool]);
+
+    const isExam = state.mode === 'exam50';
+    const passed = isExam ? state.ok >= EXAM_PASS : null;
+
+    const history = load(STORE.history, []);
+    history.unshift({
+      date: new Date().toISOString(),
+      mode: state.mode,
+      ok: state.ok,
+      total,
+      pct,
+      time,
+      passed
+    });
+    save(STORE.history, history.slice(0, HISTORY_LIMIT));
+
+    const verdict = $('r-verdict');
+    verdict.className = 'verdict';
+    if (isExam) {
+      verdict.textContent = passed ? 'ZALICZONY' : 'NIEZALICZONY (wymagane ' + EXAM_PASS + ' / ' + EXAM_SIZE + ')';
+      verdict.classList.add(passed ? 'pass' : 'fail');
+    } else {
+      verdict.textContent = modeName(state.mode);
+    }
+    $('r-ok').textContent = state.ok;
+    $('r-total').textContent = total;
+    $('r-pct').textContent = pct;
+    $('r-ok2').textContent = state.ok;
+    $('r-bad').textContent = state.bad;
+    $('r-time').textContent = fmtTime(time);
+
+    const list = $('r-wrong');
+    list.replaceChildren();
+    $('r-wrong-title').textContent = wrongItems.length ? 'Pytania z błędami (' + wrongItems.length + ')' : 'Bez błędów';
+    $('r-retry-wrong').disabled = !wrongItems.length;
+    wrongItems.forEach((it) => {
+      const li = el('li');
+      const head = el('p', null);
+      head.appendChild(el('strong', null, it.q.question));
+      head.appendChild(statusBadge(it.q.status));
+      li.appendChild(head);
+      const yourPos = it.order.indexOf(it.chosen);
+      const rightPos = it.order.indexOf(it.q.correct);
+      li.appendChild(el('p', 'yours', 'Twoja odpowiedź: ' + LETTERS[yourPos] + ') ' + it.q.answers[it.chosen]));
+      li.appendChild(el('p', 'right', 'Poprawna: ' + LETTERS[rightPos] + ') ' + it.q.answers[it.q.correct]));
+      const meta = 'Dział: ' + it.q.section + ' · Źródło: ' + it.q.source + (it.q.note ? ' · Uwaga: ' + it.q.note : '');
+      li.appendChild(el('p', 'meta', meta));
+      list.appendChild(li);
+    });
+
+    state.wrongQuestions = wrongItems.map((it) => it.q);
+    show('screen-result');
+    renderHistory();
+  }
+
+  function modeName(mode) {
+    return {
+      full: 'Pełny test',
+      exam50: 'Test Oficerski - 50 pytań',
+      custom: 'Test własny',
+      retry: 'Powtórka błędnych'
+    }[mode] || mode;
+  }
+
+  // Simple inline message instead of window.alert (alerts block the page)
+  function alertBox(msg) {
+    $('custom-available').textContent = msg;
+  }
+
+  // --- start screen ---
+  function runMode(mode) {
+    if (mode === 'full') {
+      startQuiz('full', QUESTIONS.slice());
+    } else if (mode === 'exam50') {
+      startQuiz('exam50', shuffle(QUESTIONS).slice(0, EXAM_SIZE));
+    } else if (mode === 'custom') {
+      const form = $('custom-form');
+      form.hidden = !form.hidden;
+      updateAvailable();
+    }
+  }
+
+  function customSelection() {
+    const chosen = [...document.querySelectorAll('#section-list input:checked')].map((i) => i.value);
+    let qs = QUESTIONS.filter((q) => chosen.includes(q.section));
+    if ($('custom-skip-ds').checked) qs = qs.filter((q) => q.status !== 'DS');
+    if ($('custom-only-wrong').checked) {
+      const pool = new Set(load(STORE.wrongIds, []));
+      qs = qs.filter((q) => pool.has(q.id));
+    }
+    return qs;
+  }
+
+  function updateAvailable() {
+    const n = customSelection().length;
+    $('custom-available').textContent = 'Dostępnych pytań: ' + n + '.';
+  }
+
+  function renderSections() {
+    const box = $('section-list');
+    SECTIONS.forEach((s) => {
+      const count = QUESTIONS.filter((q) => q.section === s).length;
+      const label = el('label', 'check');
+      const input = el('input');
+      input.type = 'checkbox';
+      input.value = s;
+      input.checked = true;
+      input.addEventListener('change', updateAvailable);
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(' ' + s + ' (' + count + ')'));
+      box.appendChild(label);
+    });
+  }
+
+  function renderHistory() {
+    const history = load(STORE.history, []);
+    $('history-card').hidden = !history.length;
+    const list = $('history-list');
+    list.replaceChildren();
+    history.slice(0, 10).forEach((h) => {
+      const d = new Date(h.date);
+      let txt = d.toLocaleString('pl-PL') + ' · ' + modeName(h.mode) + ' · ' + h.ok + '/' + h.total + ' (' + h.pct + '%) · ' + fmtTime(h.time);
+      if (h.passed === true) txt += ' · zaliczony';
+      if (h.passed === false) txt += ' · niezaliczony';
+      list.appendChild(el('li', null, txt));
+    });
+  }
+
+  function bindSettings() {
+    const map = { 'set-feedback': 'feedback', 'set-shuffle-a': 'shuffleAnswers', 'set-status': 'showStatus' };
+    Object.keys(map).forEach((id) => {
+      const input = $(id);
+      input.checked = !!settings[map[id]];
+      input.addEventListener('change', () => {
+        settings[map[id]] = input.checked;
+        save(STORE.settings, settings);
+      });
+    });
+  }
+
+  function goHome() {
+    clearTimers();
+    if (state) state.locked = true;
+    show('screen-start');
+    renderHistory();
+  }
+
+  function init() {
+    $('count-all').textContent = QUESTIONS.length;
+    renderSections();
+    bindSettings();
+    renderHistory();
+
+    document.querySelectorAll('.mode').forEach((b) => {
+      b.addEventListener('click', () => runMode(b.dataset.mode));
+    });
+    $('sections-all').addEventListener('click', () => {
+      document.querySelectorAll('#section-list input').forEach((i) => { i.checked = true; });
+      updateAvailable();
+    });
+    $('sections-none').addEventListener('click', () => {
+      document.querySelectorAll('#section-list input').forEach((i) => { i.checked = false; });
+      updateAvailable();
+    });
+    ['custom-skip-ds', 'custom-only-wrong'].forEach((id) => $(id).addEventListener('change', updateAvailable));
+    $('custom-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let qs = customSelection();
+      if ($('custom-shuffle-q').checked) qs = shuffle(qs);
+      const n = parseInt($('custom-count').value, 10);
+      if (n > 0) qs = qs.slice(0, n);
+      startQuiz('custom', qs);
+    });
+
+    $('btn-home').addEventListener('click', goHome);
+    $('r-menu').addEventListener('click', goHome);
+    $('r-again').addEventListener('click', () => {
+      const m = state.mode;
+      // exam50/full draw again; custom/retry repeat the same question set (reshuffled for retry)
+      if (m === 'exam50' || m === 'full') runMode(m);
+      else startQuiz(m, m === 'retry' ? shuffle(state.source) : state.source);
+    });
+    $('r-retry-wrong').addEventListener('click', () => {
+      if (state && state.wrongQuestions && state.wrongQuestions.length) {
+        startQuiz('retry', shuffle(state.wrongQuestions));
+      }
+    });
+    $('history-clear').addEventListener('click', () => {
+      save(STORE.history, []);
+      renderHistory();
+    });
+
+    // Keyboard: A-D or 1-4 on the question screen
+    document.addEventListener('keydown', (e) => {
+      if ($('screen-quiz').hidden || !state || state.locked) return;
+      const k = e.key.toUpperCase();
+      let pos = LETTERS.indexOf(k);
+      if (pos < 0 && k >= '1' && k <= '4') pos = Number(k) - 1;
+      if (pos >= 0) choose(pos);
+    });
+
+    // Service worker works only over http(s); opening index.html from disk still works, just without offline cache.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+    }
+  }
+
+  init();
+})();

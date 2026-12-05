@@ -1,0 +1,10 @@
+{
+  "name": "Egzamin oficerski TSW 2026",
+  "short_name": "Test TSW",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4ef",
+  "theme_color": "#3b4a2f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
