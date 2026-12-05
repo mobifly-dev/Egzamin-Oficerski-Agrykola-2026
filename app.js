@@ -475,28 +475,23 @@
       if (pos >= 0) choose(pos);
     });
 
+    $('app-version').textContent = 'v' + APP_VERSION;
+    $('update-reload').addEventListener('click', hardReload);
     registerServiceWorker();
   }
 
   // --- service worker + update detection ---
   // Works only over http(s); opening index.html from disk still works, just without offline cache.
+  const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || 'dev';
+
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
 
-    let reloading = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading) return;
-      reloading = true;
-      location.reload();
-    });
-
-    navigator.serviceWorker.register('sw.js').then((reg) => {
-      swReg = reg;
-      // A waiting worker means a new version is installed and ready.
+    navigator.serviceWorker.register('sw.js?v=' + APP_VERSION).then((reg) => {
+      // A new worker that finished installing while this page is controlled = new version.
       // Without an existing controller this is the first install, not an update.
       const offer = (worker) => {
-        if (!worker || !navigator.serviceWorker.controller) return;
-        onUpdateReady();
+        if (worker && navigator.serviceWorker.controller) showUpdateBanner();
       };
       offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -506,42 +501,31 @@
           if (nw.state === 'installed') offer(nw);
         });
       });
-      // Check for a new version on start, when the tab comes back, and every 30 min.
+      // Check for a new version when the tab comes back and every 30 min.
       const check = () => reg.update().catch(() => { /* offline */ });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
       setInterval(check, 30 * 60 * 1000);
     }).catch(() => { /* offline cache is optional */ });
   }
 
-  let swReg = null;
-
-  function onUpdateReady() {
-    // Always ask: an automatic reload would drop a running test or the result screen.
+  // Always ask: an automatic reload would drop a running test or the result screen.
+  function showUpdateBanner() {
     $('update-banner').hidden = false;
-    $('update-reload').onclick = applyUpdate;
   }
 
-  // Gotcha: the worker captured when the banner appeared can become "redundant"
-  // (e.g. a newer version was installed meanwhile), and postMessage to it does nothing.
-  // So take reg.waiting at click time, and if no controllerchange follows quickly,
-  // fall back to a hard reload: unregister the SW, drop all caches, reload from network.
-  function applyUpdate() {
-    $('update-banner').hidden = true;
-    const waiting = swReg && swReg.waiting;
-    if (waiting) {
-      waiting.postMessage('SKIP_WAITING'); // controllerchange handler reloads the page
-      setTimeout(hardReload, 2000);
-    } else {
-      hardReload();
-    }
-  }
-
+  // Simplest reliable update: drop every SW registration and cache, then reload.
+  // The reload fetches the newest index.html, which registers the new SW and rebuilds the cache.
   async function hardReload() {
+    $('update-banner').hidden = true;
     try {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.unregister()));
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
     } catch (e) { /* reload anyway */ }
     location.reload();
   }

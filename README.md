@@ -21,4 +21,4 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 
 ## Aktualizacja pytań
 1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
-2. Zwiększ `CACHE` w `sw.js` (np. `tsw2026-v4`) przy każdej zmianie plików. Aplikacja wykrywa nową wersję i pokazuje pasek „Przeładuj” (bez automatycznego przeładowania, żeby nie przerwać testu ani nie zgubić wyników).
+2. Podbij wersję: `./bump-version.sh 1.7.0` (zmienia meta `app-version` i `?v=` przy plikach w `index.html`; `sw.js` bierze wersję z adresu). Aplikacja wykryje nową wersję i pokaże pasek „Przeładuj”, który czyści cache i przeładowuje stronę. Wersja jest widoczna w prawym górnym rogu.

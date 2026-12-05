@@ -1,27 +1,50 @@
-// Offline cache: cache-first for app files. Bump CACHE when any file changes
-// (e.g. after regenerating questions.js), otherwise users keep the old version.
-const CACHE = 'tsw2026-v5';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'questions.js', 'manifest.webmanifest', 'icon.svg'];
+// Offline cache. The version comes from the registration URL (sw.js?v=X.Y.Z, set from
+// <meta name="app-version"> in index.html), so a version bump changes the SW URL,
+// triggers an update and creates a fresh cache.
+const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
+const CACHE = 'tsw2026-' + VERSION;
+const q = '?v=' + VERSION;
+const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
-  // No skipWaiting here: the new version waits until the page asks for it (update banner),
-  // so a test in progress is never swapped out under the user.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
-});
-
-self.addEventListener('message', (e) => {
-  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  // cache: 'reload' bypasses the HTTP cache (GitHub Pages sends max-age=600),
+  // otherwise a new SW could store stale files.
+  // No skipWaiting: the page shows a reload banner instead of swapping versions mid-test.
+  e.waitUntil(caches.open(CACHE).then((c) =>
+    Promise.all(FILES.map((f) => fetch(new Request(f, { cache: 'reload' })).then((r) => {
+      if (!r.ok) throw new Error('Failed to cache ' + f);
+      return c.put(f, r);
+    })))
+  ));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tsw2026-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  // Page navigation: network first (always the newest index.html when online,
+  // which references versioned assets), cached copy when offline.
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((r) => {
+          const copy = r.clone();
+          caches.open(CACHE).then((c) => c.put('index.html', copy));
+          return r;
+        })
+        .catch(() => caches.match('index.html').then((hit) => hit || caches.match('./')))
+    );
+    return;
+  }
+
+  // Versioned assets: cache first.
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
 });
