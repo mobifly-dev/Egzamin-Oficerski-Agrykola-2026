@@ -133,3 +133,16 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 
 .history { padding-left: 1.25rem; margin: 0 0 .5rem; }
 .history li { margin: .2rem 0; }
+
+select, input[type="search"] { display: block; margin-top: .25rem; padding: .4rem; font: inherit; max-width: 100%; }
+input[type="search"] { width: 100%; }
+
+/* Browse */
+.browse-section-title { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--accent); }
+.browse-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .75rem; }
+.browse-item .q { font-weight: 600; margin: 0 0 .5rem; }
+.browse-item ul { list-style: none; padding: 0; margin: 0; }
+.browse-item li { padding: .25rem .5rem; border-radius: 6px; margin: .15rem 0; }
+.browse-item li.correct { background: var(--ok-bg); color: #145a27; font-weight: 600; }
+.browse-item li.correct::after { content: " ✓"; }
+.browse-item .meta { color: var(--muted); font-size: .85rem; margin: .5rem 0 0; }

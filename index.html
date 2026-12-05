@@ -31,6 +31,10 @@
           <strong>Test własny</strong>
           <span>Wybierz działy, liczbę pytań i filtry.</span>
         </button>
+        <button type="button" class="mode" data-mode="browse">
+          <strong>Wszystkie pytania i poprawne odpowiedzi</strong>
+          <span>Przegląd całej bazy do nauki, z wyszukiwarką.</span>
+        </button>
       </div>
 
       <form id="custom-form" class="card" hidden>
@@ -58,6 +62,17 @@
       <div class="card settings">
         <h2>Ustawienia</h2>
         <label class="check"><input type="checkbox" id="set-feedback"> Pokazuj poprawne / niepoprawne odpowiedzi po wyborze</label>
+        <label class="check"><input type="checkbox" id="set-sound"> Dźwięk poprawnej / błędnej odpowiedzi</label>
+        <label>Czas do następnego pytania
+          <select id="set-delay">
+            <option value="1">1 s</option>
+            <option value="2">2 s</option>
+            <option value="3">3 s</option>
+            <option value="5">5 s</option>
+            <option value="7">7 s</option>
+            <option value="10">10 s</option>
+          </select>
+        </label>
         <label class="check"><input type="checkbox" id="set-shuffle-a"> Losuj kolejność odpowiedzi A-D</label>
         <label class="check"><input type="checkbox" id="set-status"> Pokazuj status pytania [P] / [PR] / [DS]</label>
       </div>
@@ -81,6 +96,21 @@
       <h2 class="q-text" id="q-text"></h2>
       <div class="answers" id="q-answers"></div>
       <p class="hint">Klawiatura: A-D lub 1-4.</p>
+    </section>
+
+    <!-- Browse screen: all questions with correct answers -->
+    <section id="screen-browse" class="screen" hidden>
+      <div class="card browse-tools">
+        <label>Szukaj w pytaniach i odpowiedziach
+          <input type="search" id="browse-search" placeholder="np. azymut, VIS, OPL">
+        </label>
+        <label>Dział
+          <select id="browse-section"><option value="">Wszystkie działy</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="browse-only-correct"> Pokaż tylko poprawne odpowiedzi</label>
+        <p class="hint" id="browse-count"></p>
+      </div>
+      <div id="browse-list"></div>
     </section>
 
     <!-- Result screen -->

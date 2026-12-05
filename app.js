@@ -3,7 +3,6 @@
 
   const QUESTIONS = window.QUESTIONS || [];
   const LETTERS = ['A', 'B', 'C', 'D'];
-  const FEEDBACK_DELAY_MS = 3000; // time the highlighted answer stays visible before the next question
   const NO_FEEDBACK_DELAY_MS = 250;
   const EXAM_SIZE = 50;
   const EXAM_PASS = 33;
@@ -15,7 +14,9 @@
     wrongIds: 'tsw2026.wrongIds'
   };
 
-  const DEFAULT_SETTINGS = { feedback: true, shuffleAnswers: false, showStatus: false };
+  const DELAY_OPTIONS = [1, 2, 3, 5, 7, 10];
+  // delay = seconds the highlighted answer stays visible before the next question
+  const DEFAULT_SETTINGS = { feedback: true, sound: true, delay: 5, shuffleAnswers: false, showStatus: false };
 
   // --- storage helpers (localStorage may be unavailable, e.g. private mode) ---
   function load(key, fallback) {
@@ -31,6 +32,34 @@
   }
 
   const settings = Object.assign({}, DEFAULT_SETTINGS, load(STORE.settings, {}));
+  if (!DELAY_OPTIONS.includes(Number(settings.delay))) settings.delay = DEFAULT_SETTINGS.delay;
+
+  // --- sound: generated with Web Audio, so no audio files are needed (works offline) ---
+  let audioCtx = null;
+  function beep(freqs, duration) {
+    if (!settings.sound) return;
+    try {
+      // Created lazily on first answer click: browsers allow audio only after a user gesture.
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t0 = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const start = t0 + i * duration;
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      });
+    } catch (e) { /* audio is optional */ }
+  }
+  const soundOk = () => beep([660, 880], 0.12);   // rising two-tone
+  const soundBad = () => beep([220, 165], 0.18);  // falling low two-tone
 
   // --- dom helpers ---
   const $ = (id) => document.getElementById(id);
@@ -41,7 +70,7 @@
     return n;
   }
   function show(screen) {
-    ['screen-start', 'screen-quiz', 'screen-result'].forEach((id) => { $(id).hidden = id !== screen; });
+    ['screen-start', 'screen-quiz', 'screen-result', 'screen-browse'].forEach((id) => { $(id).hidden = id !== screen; });
     $('btn-home').hidden = screen === 'screen-start';
     window.scrollTo(0, 0);
   }
@@ -156,6 +185,8 @@
     const buttons = $('q-answers').querySelectorAll('.answer');
     buttons.forEach((b) => { b.disabled = true; });
 
+    if (correct) soundOk(); else soundBad();
+
     if (settings.feedback) {
       buttons.forEach((b) => {
         const o = Number(b.dataset.orig);
@@ -163,7 +194,7 @@
         else if (o === origIdx) b.classList.add('is-wrong');
       });
     }
-    nextId = setTimeout(nextQuestion, settings.feedback ? FEEDBACK_DELAY_MS : NO_FEEDBACK_DELAY_MS);
+    nextId = setTimeout(nextQuestion, settings.feedback ? Number(settings.delay) * 1000 : NO_FEEDBACK_DELAY_MS);
   }
 
   function nextQuestion() {
@@ -262,6 +293,10 @@
       startQuiz('full', QUESTIONS.slice());
     } else if (mode === 'exam50') {
       startQuiz('exam50', shuffle(QUESTIONS).slice(0, EXAM_SIZE));
+    } else if (mode === 'browse') {
+      clearTimers();
+      show('screen-browse');
+      renderBrowse();
     } else if (mode === 'custom') {
       const form = $('custom-form');
       form.hidden = !form.hidden;
@@ -315,8 +350,59 @@
     });
   }
 
+  // --- browse screen: all questions with the correct answer highlighted ---
+  function renderBrowse() {
+    const term = $('browse-search').value.trim().toLowerCase();
+    const sec = $('browse-section').value;
+    const onlyCorrect = $('browse-only-correct').checked;
+    const list = $('browse-list');
+    list.replaceChildren();
+    let shown = 0;
+    let lastSection = null;
+    QUESTIONS.forEach((q) => {
+      if (sec && q.section !== sec) return;
+      if (term && !(q.question + ' ' + q.answers.join(' ')).toLowerCase().includes(term)) return;
+      if (q.section !== lastSection) {
+        lastSection = q.section;
+        list.appendChild(el('h2', 'browse-section-title', q.section));
+      }
+      shown++;
+      const item = el('div', 'browse-item');
+      const head = el('p', 'q', q.id + '. ' + q.question);
+      head.appendChild(statusBadge(q.status));
+      item.appendChild(head);
+      const ul = el('ul');
+      q.answers.forEach((a, i) => {
+        if (onlyCorrect && i !== q.correct) return;
+        ul.appendChild(el('li', i === q.correct ? 'correct' : null, LETTERS[i] + ') ' + a));
+      });
+      item.appendChild(ul);
+      item.appendChild(el('p', 'meta', 'Źródło: ' + q.source + (q.note ? ' · Uwaga: ' + q.note : '')));
+      list.appendChild(item);
+    });
+    $('browse-count').textContent = 'Wyświetlono pytań: ' + shown + ' z ' + QUESTIONS.length + '.';
+  }
+
+  function bindBrowse() {
+    const sel = $('browse-section');
+    SECTIONS.forEach((s) => {
+      const o = el('option', null, s);
+      o.value = s;
+      sel.appendChild(o);
+    });
+    $('browse-search').addEventListener('input', renderBrowse);
+    sel.addEventListener('change', renderBrowse);
+    $('browse-only-correct').addEventListener('change', renderBrowse);
+  }
+
   function bindSettings() {
-    const map = { 'set-feedback': 'feedback', 'set-shuffle-a': 'shuffleAnswers', 'set-status': 'showStatus' };
+    const delay = $('set-delay');
+    delay.value = String(settings.delay);
+    delay.addEventListener('change', () => {
+      settings.delay = Number(delay.value);
+      save(STORE.settings, settings);
+    });
+    const map = { 'set-feedback': 'feedback', 'set-sound': 'sound', 'set-shuffle-a': 'shuffleAnswers', 'set-status': 'showStatus' };
     Object.keys(map).forEach((id) => {
       const input = $(id);
       input.checked = !!settings[map[id]];
@@ -338,6 +424,7 @@
     $('count-all').textContent = QUESTIONS.length;
     renderSections();
     bindSettings();
+    bindBrowse();
     renderHistory();
 
     document.querySelectorAll('.mode').forEach((b) => {

@@ -9,10 +9,13 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 ## Tryby
 - Pełny test - wszystkie pytania, wszystkie działy, w kolejności bazy.
 - Test Oficerski - 50 losowych pytań, zaliczenie od 33 poprawnych.
+- Wszystkie pytania i poprawne odpowiedzi - przegląd bazy z wyszukiwarką i filtrem działu.
 - Test własny - wybór działów, liczby pytań, losowanie, pomijanie [DS], tylko pytania z błędami z poprzednich podejść.
 
 ## Ustawienia (zapisywane w localStorage)
-- Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone; podświetlenie 3 s, potem następne pytanie).
+- Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone).
+- Dźwięk poprawnej / błędnej odpowiedzi (domyślnie włączony, generowany przez Web Audio - bez plików).
+- Czas do następnego pytania: 1, 2, 3, 5, 7 lub 10 s (domyślnie 5 s).
 - Losuj kolejność odpowiedzi A-D (domyślnie wyłączone).
 - Pokazuj status pytania [P] / [PR] / [DS] (domyślnie wyłączone).
 
