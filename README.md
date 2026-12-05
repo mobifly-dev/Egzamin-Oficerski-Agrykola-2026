@@ -17,5 +17,5 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 - Pokazuj status pytania [P] / [PR] / [DS] (domyślnie wyłączone).
 
 ## Aktualizacja pytań
-1. Popraw dane w `../zrodla/data*.py` i uruchom `python3 -I ../zrodla/gen.py` (generuje md, json i `questions.js`).
+1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
 2. Zwiększ `CACHE` w `sw.js` (np. `tsw2026-v2`), inaczej użytkownicy offline zostaną przy starej wersji.
