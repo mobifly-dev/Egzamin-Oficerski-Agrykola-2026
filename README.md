@@ -12,6 +12,12 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 - Wszystkie pytania i poprawne odpowiedzi - przegląd bazy z wyszukiwarką i filtrem działu.
 - Test własny - wybór działów, liczby pytań, losowanie, pomijanie [DS], tylko pytania z błędami z poprzednich podejść.
 
+## Pojazdy Federacji Rosyjskiej (osobny test)
+Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 60 pojazdów w 10 typach), własna historia i pula błędnych pytań. Pytanie zawsze „Jaki to pojazd?” + zdjęcie, 3 dystraktory z tego samego typu.
+- Pełny test - wszystkie pojazdy w losowej kolejności.
+- Test własny - wybór typów, liczby pytań, losowanie, tylko pytania z błędami.
+- Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.
+
 ## Ustawienia (zapisywane w localStorage)
 - Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone).
 - Dźwięk poprawnej / błędnej odpowiedzi (domyślnie włączony, generowany przez Web Audio - bez plików).
@@ -21,4 +27,5 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 
 ## Aktualizacja pytań
 1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
+   `vehicles.js` i `img/pojazdy/NN.jpg` są generowane z PDF `pojazdy-rosyjskie.pdf` skryptami `zrodla/extract_pojazdy.py` (obrazki) i `zrodla/gen_pojazdy.py` (pytania, dystraktory) - też nie edytuj ręcznie. Zdjęcia są w cache service workera (offline).
 2. Podbij wersję: `./bump-version.sh 1.7.1` (ustawia `APP_VERSION` w `app.js`, `?v=` przy plikach w `index.html` i `version.json`). Aplikacja co 10 min i po powrocie do karty pobiera `version.json` z pominięciem cache; jeśli wersja na serwerze różni się od działającej, pokazuje pasek „Przeładuj”. Kliknięcie wyrejestrowuje SW, czyści cache i ładuje stronę od nowa. Wersja jest widoczna w prawym górnym rogu.

@@ -4,7 +4,11 @@
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = 'tsw2026-' + VERSION;
 const q = '?v=' + VERSION;
-const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'manifest.webmanifest', 'icon.svg'];
+// vehicles.js defines self.VEHICLES; its image paths are precached so the vehicle test works offline.
+// Images carry no ?v=: each version gets a fresh cache filled with cache: 'reload' (see install).
+importScripts('vehicles.js' + q);
+const IMAGES = (self.VEHICLES || []).map((v) => v.image).filter(Boolean);
+const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the HTTP cache (GitHub Pages sends max-age=600),

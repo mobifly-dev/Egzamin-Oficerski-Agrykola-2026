@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  const QUESTIONS = window.QUESTIONS || [];
   const LETTERS = ['A', 'B', 'C', 'D'];
   const NO_FEEDBACK_DELAY_MS = 250;
   const EXAM_SIZE = 50;
@@ -9,10 +8,44 @@
   const HISTORY_LIMIT = 20;
 
   const STORE = {
-    settings: 'tsw2026.settings',
-    history: 'tsw2026.history',
-    wrongIds: 'tsw2026.wrongIds'
+    settings: 'tsw2026.settings'
   };
+
+  // Independent question banks. Each has its own questions, history and wrong-question pool;
+  // ids overlap between banks, so they must never share storage keys.
+  const BANKS = {
+    tsw: {
+      questions: window.QUESTIONS || [],
+      history: 'tsw2026.history',
+      wrongIds: 'tsw2026.wrongIds',
+      shuffleFull: false,
+      sectionsLabel: 'Działy',
+      sectionLabel: 'Dział',
+      sectionAll: 'Wszystkie działy',
+      searchHint: 'np. azymut, VIS, OPL',
+      searchCorrectOnly: false,
+      modePrefix: ''
+    },
+    vehicles: {
+      questions: window.VEHICLES || [],
+      history: 'tsw2026.vehicles.history',
+      wrongIds: 'tsw2026.vehicles.wrongIds',
+      // The base order is grouped by type, which would make the full test trivial.
+      shuffleFull: true,
+      sectionsLabel: 'Typy pojazdów',
+      sectionLabel: 'Typ pojazdu',
+      sectionAll: 'Wszystkie typy',
+      searchHint: 'np. T-72, BTR, Buk',
+      searchCorrectOnly: true,
+      modePrefix: 'Pojazdy FR - '
+    }
+  };
+  Object.keys(BANKS).forEach((id) => {
+    const b = BANKS[id];
+    b.id = id;
+    b.sections = [...new Set(b.questions.map((q) => q.section))];
+    b.hasStatus = b.questions.some((q) => q.status);
+  });
 
   const DELAY_OPTIONS = [1, 2, 3, 5, 7, 10];
   // delay = seconds the highlighted answer stays visible before the next question
@@ -106,10 +139,22 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
   function statusBadge(status) {
+    // Vehicle questions have no status: return an empty text node so callers can append unconditionally.
+    if (!status) return document.createTextNode('');
     return el('span', 'status status-' + status, '[' + status + ']');
   }
-
-  const SECTIONS = [...new Set(QUESTIONS.map((q) => q.section))];
+  // alt must not contain the vehicle name - it would reveal the answer.
+  function setImage(img, q) {
+    img.hidden = !q.image;
+    if (q.image) img.src = q.image; else img.removeAttribute('src');
+  }
+  function imageNode(q) {
+    const img = el('img', 'q-image');
+    img.alt = 'Zdjęcie pojazdu';
+    img.loading = 'lazy';
+    img.src = q.image;
+    return img;
+  }
 
   // --- quiz state ---
   let state = null;
@@ -125,13 +170,14 @@
     });
   }
 
-  function startQuiz(mode, questions, meta) {
+  function startQuiz(bank, mode, questions, meta) {
     if (!questions.length) {
       alertBox('Brak pytań spełniających wybrane kryteria.');
       return;
     }
     clearTimers();
     state = {
+      bank,
       mode,
       meta: meta || {},
       source: questions.slice(),
@@ -175,6 +221,7 @@
     qText.textContent = '';
     questionNodes(qText, item.q.question);
     if (settings.showStatus) qText.appendChild(statusBadge(item.q.status));
+    setImage($('q-image'), item.q);
 
     const box = $('q-answers');
     box.replaceChildren();
@@ -232,16 +279,17 @@
 
     // Wrong-question pool used by "Tylko pytania z błędami": add new mistakes,
     // remove questions answered correctly this time.
-    const pool = new Set(load(STORE.wrongIds, []));
+    const bank = state.bank;
+    const pool = new Set(load(bank.wrongIds, []));
     state.items.forEach((it) => {
       if (it.chosen === it.q.correct) pool.delete(it.q.id); else pool.add(it.q.id);
     });
-    save(STORE.wrongIds, [...pool]);
+    save(bank.wrongIds, [...pool]);
 
     const isExam = state.mode === 'exam50';
     const passed = isExam ? state.ok >= EXAM_PASS : null;
 
-    const history = load(STORE.history, []);
+    const history = load(bank.history, []);
     history.unshift({
       date: new Date().toISOString(),
       mode: state.mode,
@@ -251,7 +299,7 @@
       time,
       passed
     });
-    save(STORE.history, history.slice(0, HISTORY_LIMIT));
+    save(bank.history, history.slice(0, HISTORY_LIMIT));
 
     const verdict = $('r-verdict');
     verdict.className = 'verdict';
@@ -259,7 +307,7 @@
       verdict.textContent = passed ? 'ZALICZONY' : 'NIEZALICZONY (wymagane ' + EXAM_PASS + ' / ' + EXAM_SIZE + ')';
       verdict.classList.add(passed ? 'pass' : 'fail');
     } else {
-      verdict.textContent = modeName(state.mode);
+      verdict.textContent = modeName(bank, state.mode);
     }
     $('r-ok').textContent = state.ok;
     $('r-total').textContent = total;
@@ -278,6 +326,7 @@
       head.appendChild(questionNodes(el('strong'), it.q.question));
       head.appendChild(statusBadge(it.q.status));
       li.appendChild(head);
+      if (it.q.image) li.appendChild(imageNode(it.q));
       const yourPos = it.order.indexOf(it.chosen);
       const rightPos = it.order.indexOf(it.q.correct);
       li.appendChild(el('p', 'yours', 'Twoja odpowiedź: ' + LETTERS[yourPos] + ') ' + it.q.answers[it.chosen]));
@@ -292,13 +341,13 @@
     renderHistory();
   }
 
-  function modeName(mode) {
-    return {
+  function modeName(bank, mode) {
+    return bank.modePrefix + ({
       full: 'Pełny test',
       exam50: 'Test Oficerski - 50 pytań',
       custom: 'Test własny',
       retry: 'Powtórka błędnych'
-    }[mode] || mode;
+    }[mode] || mode);
   }
 
   // Simple inline message instead of window.alert (alerts block the page)
@@ -307,28 +356,46 @@
   }
 
   // --- start screen ---
-  function runMode(mode) {
+  let customBank = null;  // bank the custom form currently shows
+  let browseBank = BANKS.tsw;
+
+  function runMode(bank, mode) {
     if (mode === 'full') {
-      startQuiz('full', QUESTIONS.slice());
+      startQuiz(bank, 'full', bank.shuffleFull ? shuffle(bank.questions) : bank.questions.slice());
     } else if (mode === 'exam50') {
-      startQuiz('exam50', shuffle(QUESTIONS).slice(0, EXAM_SIZE));
+      startQuiz(bank, 'exam50', shuffle(bank.questions).slice(0, EXAM_SIZE));
     } else if (mode === 'browse') {
       clearTimers();
-      show('screen-browse');
-      renderBrowse();
+      openBrowse(bank);
     } else if (mode === 'custom') {
-      const form = $('custom-form');
-      form.hidden = !form.hidden;
-      updateAvailable();
+      toggleCustom(bank);
     }
   }
 
+  // One form serves every bank: it is moved under the clicked bank's menu and refilled.
+  function toggleCustom(bank) {
+    const form = $('custom-form');
+    if (!form.hidden && customBank === bank) {
+      form.hidden = true;
+      return;
+    }
+    customBank = bank;
+    document.querySelector('.mode-list[data-bank="' + bank.id + '"]').after(form);
+    $('custom-legend').textContent = bank.sectionsLabel;
+    $('custom-skip-ds-row').hidden = !bank.hasStatus;
+    $('custom-skip-ds').checked = false;
+    renderSections(bank);
+    form.hidden = false;
+    updateAvailable();
+  }
+
   function customSelection() {
+    const bank = customBank;
     const chosen = [...document.querySelectorAll('#section-list input:checked')].map((i) => i.value);
-    let qs = QUESTIONS.filter((q) => chosen.includes(q.section));
+    let qs = bank.questions.filter((q) => chosen.includes(q.section));
     if ($('custom-skip-ds').checked) qs = qs.filter((q) => q.status !== 'DS');
     if ($('custom-only-wrong').checked) {
-      const pool = new Set(load(STORE.wrongIds, []));
+      const pool = new Set(load(bank.wrongIds, []));
       qs = qs.filter((q) => pool.has(q.id));
     }
     return qs;
@@ -339,10 +406,11 @@
     $('custom-available').textContent = 'Dostępnych pytań: ' + n + '.';
   }
 
-  function renderSections() {
+  function renderSections(bank) {
     const box = $('section-list');
-    SECTIONS.forEach((s) => {
-      const count = QUESTIONS.filter((q) => q.section === s).length;
+    box.replaceChildren();
+    bank.sections.forEach((s) => {
+      const count = bank.questions.filter((q) => q.section === s).length;
       const label = el('label', 'check');
       const input = el('input');
       input.type = 'checkbox';
@@ -355,22 +423,44 @@
     });
   }
 
+  // Each bank has its own card: #history-card-<bank>, #history-list-<bank>.
   function renderHistory() {
-    const history = load(STORE.history, []);
-    $('history-card').hidden = !history.length;
-    const list = $('history-list');
-    list.replaceChildren();
-    history.slice(0, 10).forEach((h) => {
-      const d = new Date(h.date);
-      let txt = d.toLocaleString('pl-PL') + ' · ' + modeName(h.mode) + ' · ' + h.ok + '/' + h.total + ' (' + h.pct + '%) · ' + fmtTime(h.time);
-      if (h.passed === true) txt += ' · zaliczony';
-      if (h.passed === false) txt += ' · niezaliczony';
-      list.appendChild(el('li', null, txt));
+    Object.values(BANKS).forEach((bank) => {
+      const history = load(bank.history, []);
+      $('history-card-' + bank.id).hidden = !history.length;
+      const list = $('history-list-' + bank.id);
+      list.replaceChildren();
+      history.slice(0, 10).forEach((h) => {
+        const d = new Date(h.date);
+        let txt = d.toLocaleString('pl-PL') + ' · ' + modeName(bank, h.mode) + ' · ' + h.ok + '/' + h.total + ' (' + h.pct + '%) · ' + fmtTime(h.time);
+        if (h.passed === true) txt += ' · zaliczony';
+        if (h.passed === false) txt += ' · niezaliczony';
+        list.appendChild(el('li', null, txt));
+      });
     });
   }
 
   // --- browse screen: all questions with the correct answer highlighted ---
+  function openBrowse(bank) {
+    browseBank = bank;
+    const sel = $('browse-section');
+    const all = el('option', null, bank.sectionAll);
+    all.value = '';
+    sel.replaceChildren(all);
+    bank.sections.forEach((s) => {
+      const o = el('option', null, s);
+      o.value = s;
+      sel.appendChild(o);
+    });
+    $('browse-section-label').textContent = bank.sectionLabel;
+    $('browse-search').value = '';
+    $('browse-search').placeholder = bank.searchHint;
+    show('screen-browse');
+    renderBrowse();
+  }
+
   function renderBrowse() {
+    const bank = browseBank;
     const term = $('browse-search').value.trim().toLowerCase();
     const sec = $('browse-section').value;
     const onlyCorrect = $('browse-only-correct').checked;
@@ -378,9 +468,12 @@
     list.replaceChildren();
     let shown = 0;
     let lastSection = null;
-    QUESTIONS.forEach((q) => {
+    bank.questions.forEach((q) => {
       if (sec && q.section !== sec) return;
-      if (term && !(plainQuestion(q.question) + ' ' + q.answers.join(' ')).toLowerCase().includes(term)) return;
+      // Vehicles: the question text is always the same and distractors are other vehicles,
+      // so only the correct name is searched (otherwise "T-72" would list unrelated vehicles).
+      const haystack = bank.searchCorrectOnly ? q.answers[q.correct] : plainQuestion(q.question) + ' ' + q.answers.join(' ');
+      if (term && !haystack.toLowerCase().includes(term)) return;
       if (q.section !== lastSection) {
         lastSection = q.section;
         list.appendChild(el('h2', 'browse-section-title', q.section));
@@ -390,6 +483,7 @@
       const head = questionNodes(el('p', 'q'), q.question, q.id + '. ');
       head.appendChild(statusBadge(q.status));
       item.appendChild(head);
+      if (q.image) item.appendChild(imageNode(q));
       const ul = el('ul');
       q.answers.forEach((a, i) => {
         if (onlyCorrect && i !== q.correct) return;
@@ -399,18 +493,12 @@
       item.appendChild(el('p', 'meta', 'Źródło: ' + q.source + (q.note ? ' · Uwaga: ' + q.note : '')));
       list.appendChild(item);
     });
-    $('browse-count').textContent = 'Wyświetlono pytań: ' + shown + ' z ' + QUESTIONS.length + '.';
+    $('browse-count').textContent = 'Wyświetlono pytań: ' + shown + ' z ' + bank.questions.length + '.';
   }
 
   function bindBrowse() {
-    const sel = $('browse-section');
-    SECTIONS.forEach((s) => {
-      const o = el('option', null, s);
-      o.value = s;
-      sel.appendChild(o);
-    });
     $('browse-search').addEventListener('input', renderBrowse);
-    sel.addEventListener('change', renderBrowse);
+    $('browse-section').addEventListener('change', renderBrowse);
     $('browse-only-correct').addEventListener('change', renderBrowse);
   }
 
@@ -440,14 +528,14 @@
   }
 
   function init() {
-    $('count-all').textContent = QUESTIONS.length;
-    renderSections();
+    $('count-all').textContent = BANKS.tsw.questions.length;
+    $('count-vehicles').textContent = BANKS.vehicles.questions.length;
     bindSettings();
     bindBrowse();
     renderHistory();
 
     document.querySelectorAll('.mode').forEach((b) => {
-      b.addEventListener('click', () => runMode(b.dataset.mode));
+      b.addEventListener('click', () => runMode(BANKS[b.closest('.mode-list').dataset.bank], b.dataset.mode));
     });
     $('sections-all').addEventListener('click', () => {
       document.querySelectorAll('#section-list input').forEach((i) => { i.checked = true; });
@@ -464,7 +552,7 @@
       if ($('custom-shuffle-q').checked) qs = shuffle(qs);
       const n = parseInt($('custom-count').value, 10);
       if (n > 0) qs = qs.slice(0, n);
-      startQuiz('custom', qs);
+      startQuiz(customBank, 'custom', qs);
     });
 
     $('btn-home').addEventListener('click', goHome);
@@ -472,17 +560,19 @@
     $('r-again').addEventListener('click', () => {
       const m = state.mode;
       // exam50/full draw again; custom/retry repeat the same question set (reshuffled for retry)
-      if (m === 'exam50' || m === 'full') runMode(m);
-      else startQuiz(m, m === 'retry' ? shuffle(state.source) : state.source);
+      if (m === 'exam50' || m === 'full') runMode(state.bank, m);
+      else startQuiz(state.bank, m, m === 'retry' ? shuffle(state.source) : state.source);
     });
     $('r-retry-wrong').addEventListener('click', () => {
       if (state && state.wrongQuestions && state.wrongQuestions.length) {
-        startQuiz('retry', shuffle(state.wrongQuestions));
+        startQuiz(state.bank, 'retry', shuffle(state.wrongQuestions));
       }
     });
-    $('history-clear').addEventListener('click', () => {
-      save(STORE.history, []);
-      renderHistory();
+    Object.values(BANKS).forEach((bank) => {
+      $('history-clear-' + bank.id).addEventListener('click', () => {
+        save(bank.history, []);
+        renderHistory();
+      });
     });
 
     // Keyboard: A-D or 1-4 on the question screen
@@ -502,7 +592,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.8.4';
+  const APP_VERSION = '1.9.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

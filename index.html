@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.8.4">
+  <link rel="stylesheet" href="style.css?v=1.9.0">
 </head>
 <body>
   <header class="topbar">
@@ -27,7 +27,8 @@
   <main>
     <!-- Start screen -->
     <section id="screen-start" class="screen">
-      <div class="mode-list">
+      <h2 class="menu-title">Wiedza ogólnowojskowa</h2>
+      <div class="mode-list" data-bank="tsw">
         <button type="button" class="mode" data-mode="full">
           <strong>Pełny test</strong>
           <span>Wszystkie pytania ze wszystkich działów (<span id="count-all"></span>)</span>
@@ -48,7 +49,7 @@
 
       <form id="custom-form" class="card" hidden>
         <fieldset>
-          <legend>Działy</legend>
+          <legend id="custom-legend">Działy</legend>
           <div id="section-list" class="checks"></div>
           <div class="row-actions">
             <button type="button" class="btn-link" id="sections-all">Zaznacz wszystkie</button>
@@ -61,12 +62,30 @@
             <input type="number" id="custom-count" min="0" value="0">
           </label>
           <label class="check"><input type="checkbox" id="custom-shuffle-q"> Losuj kolejność pytań</label>
-          <label class="check"><input type="checkbox" id="custom-skip-ds"> Pomiń pytania [DS] (do sprawdzenia)</label>
+          <label class="check" id="custom-skip-ds-row"><input type="checkbox" id="custom-skip-ds"> Pomiń pytania [DS] (do sprawdzenia)</label>
           <label class="check"><input type="checkbox" id="custom-only-wrong"> Tylko pytania z błędami z poprzednich podejść</label>
         </fieldset>
         <p class="hint" id="custom-available"></p>
         <button type="submit" class="btn">Rozpocznij</button>
       </form>
+
+      <!-- Separate test, unrelated to the officer exam: own questions, history and mistakes -->
+      <hr class="menu-sep">
+      <h2 class="menu-title">Pojazdy Federacji Rosyjskiej</h2>
+      <div class="mode-list" data-bank="vehicles">
+        <button type="button" class="mode" data-mode="full">
+          <strong>Pełny test</strong>
+          <span>Wszystkie pojazdy (<span id="count-vehicles"></span>) w losowej kolejności. Pytanie: „Jaki to pojazd?” + zdjęcie.</span>
+        </button>
+        <button type="button" class="mode" data-mode="custom">
+          <strong>Test własny</strong>
+          <span>Wybierz typy pojazdów, liczbę pytań i filtry.</span>
+        </button>
+        <button type="button" class="mode" data-mode="browse">
+          <strong>Wszystkie pojazdy i poprawne nazwy</strong>
+          <span>Przegląd zdjęć do nauki, z wyszukiwarką.</span>
+        </button>
+      </div>
 
       <div class="card settings">
         <h2>Ustawienia</h2>
@@ -86,10 +105,16 @@
         <label class="check"><input type="checkbox" id="set-status"> Pokazuj status pytania [P] / [PR] / [DS]</label>
       </div>
 
-      <div class="card" id="history-card" hidden>
-        <h2>Ostatnie podejścia</h2>
-        <ol id="history-list" class="history"></ol>
-        <button type="button" class="btn-link" id="history-clear">Wyczyść historię</button>
+      <div class="card" id="history-card-tsw" hidden>
+        <h2>Ostatnie podejścia - egzamin oficerski</h2>
+        <ol id="history-list-tsw" class="history"></ol>
+        <button type="button" class="btn-link" id="history-clear-tsw">Wyczyść historię</button>
+      </div>
+
+      <div class="card" id="history-card-vehicles" hidden>
+        <h2>Ostatnie podejścia - pojazdy FR</h2>
+        <ol id="history-list-vehicles" class="history"></ol>
+        <button type="button" class="btn-link" id="history-clear-vehicles">Wyczyść historię</button>
       </div>
     </section>
 
@@ -103,6 +128,7 @@
       <div class="progress"><div id="q-bar"></div></div>
       <p class="q-section" id="q-section"></p>
       <h2 class="q-text" id="q-text"></h2>
+      <img class="q-image" id="q-image" alt="Zdjęcie pojazdu" hidden>
       <div class="answers" id="q-answers"></div>
       <p class="hint">Klawiatura: A-D lub 1-4.</p>
     </section>
@@ -113,7 +139,7 @@
         <label>Szukaj w pytaniach i odpowiedziach
           <input type="search" id="browse-search" placeholder="np. azymut, VIS, OPL">
         </label>
-        <label>Dział
+        <label><span id="browse-section-label">Dział</span>
           <select id="browse-section"><option value="">Wszystkie działy</option></select>
         </label>
         <label class="check"><input type="checkbox" id="browse-only-correct"> Pokaż tylko poprawne odpowiedzi</label>
@@ -139,7 +165,8 @@
     </section>
   </main>
 
-  <script src="questions.js?v=1.8.4"></script>
-  <script src="app.js?v=1.8.4"></script>
+  <script src="questions.js?v=1.9.0"></script>
+  <script src="vehicles.js?v=1.9.0"></script>
+  <script src="app.js?v=1.9.0"></script>
 </body>
 </html>

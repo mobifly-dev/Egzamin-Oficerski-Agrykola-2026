@@ -62,6 +62,10 @@ main { max-width: 820px; margin: 0 auto; padding: 1rem; }
 .mode strong { display: block; font-size: 1.05rem; }
 .mode span { color: var(--muted); }
 
+/* Separate test (vehicles) below the officer exam modes */
+.menu-sep { border: 0; border-top: 2px solid var(--border); margin: 1.5rem 0 1rem; }
+.menu-title { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--accent); }
+
 fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
 legend { font-weight: 600; margin-bottom: .5rem; }
 label { display: block; margin: .4rem 0; }
@@ -107,6 +111,12 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 .progress div { height: 100%; width: 0; background: var(--accent-2); transition: width .2s; }
 .q-section { color: var(--muted); font-size: .85rem; text-transform: uppercase; margin: 0; }
 .q-text { font-size: 1.2rem; margin: .25rem 0 1rem; }
+/* Vehicle photo: capped height keeps the answers visible without scrolling on phones */
+.q-image {
+  display: block; max-width: 100%; max-height: 40vh; width: auto; height: auto;
+  margin: 0 auto 1rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+}
+.wrong-list .q-image, .browse-item .q-image { max-height: 200px; margin: .25rem 0 .5rem; }
 .status { font-size: .8rem; font-weight: 700; padding: .1rem .4rem; border-radius: 4px; margin-left: .35rem; vertical-align: middle; }
 .status-P { background: #e3efe0; color: #2e5e22; }
 .status-PR { background: #fff1cc; color: #7a5b00; }
@@ -150,6 +160,8 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 
 select, input[type="search"] { display: block; margin-top: .25rem; padding: .4rem; font: inherit; max-width: 100%; }
 input[type="search"] { width: 100%; }
+/* Room for the native dropdown arrow, otherwise it touches the border */
+select { padding-right: 1.75rem; }
 
 /* Browse */
 .browse-section-title { font-size: 1rem; margin: 1.5rem 0 .5rem; color: var(--accent); }
