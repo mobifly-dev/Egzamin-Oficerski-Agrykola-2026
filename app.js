@@ -18,7 +18,6 @@
       questions: window.QUESTIONS || [],
       history: 'tsw2026.history',
       wrongIds: 'tsw2026.wrongIds',
-      shuffleFull: false,
       sectionsLabel: 'Działy',
       sectionLabel: 'Dział',
       sectionAll: 'Wszystkie działy',
@@ -30,8 +29,6 @@
       questions: window.VEHICLES || [],
       history: 'tsw2026.vehicles.history',
       wrongIds: 'tsw2026.vehicles.wrongIds',
-      // The base order is grouped by type, which would make the full test trivial.
-      shuffleFull: true,
       sectionsLabel: 'Typy pojazdów',
       sectionLabel: 'Typ pojazdu',
       sectionAll: 'Wszystkie typy',
@@ -49,7 +46,7 @@
 
   const DELAY_OPTIONS = [1, 2, 3, 5, 7, 10];
   // delay = seconds the highlighted answer stays visible before the next question
-  const DEFAULT_SETTINGS = { feedback: true, sound: true, delay: 5, shuffleAnswers: false, showStatus: false };
+  const DEFAULT_SETTINGS = { feedback: true, sound: true, delay: 5, shuffleAnswers: false, shuffleQuestions: true, showStatus: false };
 
   // --- storage helpers (localStorage may be unavailable, e.g. private mode) ---
   function load(key, fallback) {
@@ -361,7 +358,9 @@
 
   function runMode(bank, mode) {
     if (mode === 'full') {
-      startQuiz(bank, 'full', bank.shuffleFull ? shuffle(bank.questions) : bank.questions.slice());
+      // shuffleQuestions: new order on every start (vehicles are stored grouped by type,
+      // so without it the full vehicle test would be trivially predictable).
+      startQuiz(bank, 'full', settings.shuffleQuestions ? shuffle(bank.questions) : bank.questions.slice());
     } else if (mode === 'exam50') {
       startQuiz(bank, 'exam50', shuffle(bank.questions).slice(0, EXAM_SIZE));
     } else if (mode === 'browse') {
@@ -384,6 +383,7 @@
     $('custom-legend').textContent = bank.sectionsLabel;
     $('custom-skip-ds-row').hidden = !bank.hasStatus;
     $('custom-skip-ds').checked = false;
+    $('custom-shuffle-q').checked = !!settings.shuffleQuestions;
     renderSections(bank);
     form.hidden = false;
     updateAvailable();
@@ -509,7 +509,7 @@
       settings.delay = Number(delay.value);
       save(STORE.settings, settings);
     });
-    const map = { 'set-feedback': 'feedback', 'set-sound': 'sound', 'set-shuffle-a': 'shuffleAnswers', 'set-status': 'showStatus' };
+    const map = { 'set-feedback': 'feedback', 'set-sound': 'sound', 'set-shuffle-a': 'shuffleAnswers', 'set-shuffle-q': 'shuffleQuestions', 'set-status': 'showStatus' };
     Object.keys(map).forEach((id) => {
       const input = $(id);
       input.checked = !!settings[map[id]];
@@ -559,9 +559,10 @@
     $('r-menu').addEventListener('click', goHome);
     $('r-again').addEventListener('click', () => {
       const m = state.mode;
-      // exam50/full draw again; custom/retry repeat the same question set (reshuffled for retry)
+      // exam50/full draw again; custom/retry repeat the same question set
+      // (reshuffled for retry, and for custom when shuffleQuestions is on)
       if (m === 'exam50' || m === 'full') runMode(state.bank, m);
-      else startQuiz(state.bank, m, m === 'retry' ? shuffle(state.source) : state.source);
+      else startQuiz(state.bank, m, m === 'retry' || settings.shuffleQuestions ? shuffle(state.source) : state.source);
     });
     $('r-retry-wrong').addEventListener('click', () => {
       if (state && state.wrongQuestions && state.wrongQuestions.length) {
@@ -592,7 +593,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.9.0';
+  const APP_VERSION = '1.9.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

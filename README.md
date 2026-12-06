@@ -7,14 +7,14 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 - Serwer / GitHub Pages: wgraj cały katalog. Po pierwszym wejściu service worker cache'uje pliki i aplikacja działa offline.
 
 ## Tryby
-- Pełny test - wszystkie pytania, wszystkie działy, w kolejności bazy.
+- Pełny test - wszystkie pytania, wszystkie działy (kolejność wg ustawienia „Losuj kolejność pytań”).
 - Test Oficerski - 50 losowych pytań, zaliczenie od 33 poprawnych.
 - Wszystkie pytania i poprawne odpowiedzi - przegląd bazy z wyszukiwarką i filtrem działu.
 - Test własny - wybór działów, liczby pytań, losowanie, pomijanie [DS], tylko pytania z błędami z poprzednich podejść.
 
 ## Pojazdy Federacji Rosyjskiej (osobny test)
 Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 60 pojazdów w 10 typach), własna historia i pula błędnych pytań. Pytanie zawsze „Jaki to pojazd?” + zdjęcie, 3 dystraktory z tego samego typu.
-- Pełny test - wszystkie pojazdy w losowej kolejności.
+- Pełny test - wszystkie pojazdy (kolejność wg ustawienia „Losuj kolejność pytań”).
 - Test własny - wybór typów, liczby pytań, losowanie, tylko pytania z błędami.
 - Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.
 
@@ -22,6 +22,7 @@ Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 60 pojazdów 
 - Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone).
 - Dźwięk poprawnej / błędnej odpowiedzi (domyślnie włączony, generowany przez Web Audio - bez plików).
 - Czas do następnego pytania: 1, 2, 3, 5, 7 lub 10 s (domyślnie 5 s).
+- Losuj kolejność pytań przy każdym uruchomieniu testu (domyślnie włączone) - pełny test obu baz, powtórzenie testu własnego; domyślny stan pola „Losuj kolejność pytań” w teście własnym.
 - Losuj kolejność odpowiedzi A-D (domyślnie wyłączone).
 - Pokazuj status pytania [P] / [PR] / [DS] (domyślnie wyłączone).
 

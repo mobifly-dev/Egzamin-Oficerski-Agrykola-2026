@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.9.0">
+  <link rel="stylesheet" href="style.css?v=1.9.1">
 </head>
 <body>
   <header class="topbar">
@@ -75,7 +75,7 @@
       <div class="mode-list" data-bank="vehicles">
         <button type="button" class="mode" data-mode="full">
           <strong>Pełny test</strong>
-          <span>Wszystkie pojazdy (<span id="count-vehicles"></span>) w losowej kolejności. Pytanie: „Jaki to pojazd?” + zdjęcie.</span>
+          <span>Wszystkie pojazdy (<span id="count-vehicles"></span>). Pytanie: „Jaki to pojazd?” + zdjęcie.</span>
         </button>
         <button type="button" class="mode" data-mode="custom">
           <strong>Test własny</strong>
@@ -101,6 +101,7 @@
             <option value="10">10 s</option>
           </select>
         </label>
+        <label class="check"><input type="checkbox" id="set-shuffle-q"> Losuj kolejność pytań przy każdym uruchomieniu testu</label>
         <label class="check"><input type="checkbox" id="set-shuffle-a"> Losuj kolejność odpowiedzi A-D</label>
         <label class="check"><input type="checkbox" id="set-status"> Pokazuj status pytania [P] / [PR] / [DS]</label>
       </div>
@@ -165,8 +166,8 @@
     </section>
   </main>
 
-  <script src="questions.js?v=1.9.0"></script>
-  <script src="vehicles.js?v=1.9.0"></script>
-  <script src="app.js?v=1.9.0"></script>
+  <script src="questions.js?v=1.9.1"></script>
+  <script src="vehicles.js?v=1.9.1"></script>
+  <script src="app.js?v=1.9.1"></script>
 </body>
 </html>
