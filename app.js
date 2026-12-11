@@ -121,7 +121,6 @@
   function show(screen) {
     ['screen-start', 'screen-quiz', 'screen-result', 'screen-browse'].forEach((id) => { $(id).hidden = id !== screen; });
     const nested = screen !== 'screen-start';
-    $('btn-home').hidden = !nested;
     $('btn-back').hidden = !nested;
     $('topbar').classList.toggle('nested', nested);
     window.scrollTo(0, 0);
@@ -571,7 +570,6 @@
       startQuiz(customBank, 'custom', qs);
     });
 
-    $('btn-home').addEventListener('click', goHome);
     // Every non-start screen is opened from the menu, so "back" returns to the menu.
     $('btn-back').addEventListener('click', goHome);
     $('r-menu').addEventListener('click', goHome);
@@ -620,7 +618,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.10.2';
+  const APP_VERSION = '1.10.3';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
