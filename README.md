@@ -13,7 +13,7 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 - Test własny - wybór działów, liczby pytań, losowanie, pomijanie [DS], tylko pytania z błędami z poprzednich podejść.
 
 ## Pojazdy Federacji Rosyjskiej (osobny test)
-Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 8 typach, zestaw wg listy z 2026-12-11), własna historia i pula błędnych pytań. Pytanie zawsze „Jaki to pojazd?” + zdjęcie, 3 dystraktory z tego samego typu.
+Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 8 typach, zestaw wg listy z 2026-12-11), własna historia i pula błędnych pytań. Pytanie zależne od typu („Jaki to czołg?”, „Jaki to śmigłowiec?” itd.) + zdjęcie, 3 dystraktory z tego samego typu. Kliknięcie zdjęcia powiększa je (lightbox, zamykanie kliknięciem lub Esc).
 - Pełny test - wszystkie pojazdy (kolejność wg ustawienia „Losuj kolejność pytań”).
 - Test własny - wybór typów, liczby pytań, losowanie, tylko pytania z błędami.
 - Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.

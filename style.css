@@ -117,6 +117,15 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
   margin: 0 auto 1rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
 }
 .wrong-list .q-image, .browse-item .q-image { max-height: 200px; margin: .25rem 0 .5rem; }
+.q-image[src] { cursor: zoom-in; }
+
+/* Lightbox: enlarged vehicle photo, click anywhere or Esc to close */
+.lightbox {
+  max-width: 96vw; max-height: 96vh; padding: 0; border: 0; border-radius: var(--radius);
+  background: transparent; cursor: zoom-out;
+}
+.lightbox::backdrop { background: rgba(0, 0, 0, .85); }
+.lightbox img { display: block; max-width: 96vw; max-height: 96vh; width: auto; height: auto; border-radius: var(--radius); }
 .status { font-size: .8rem; font-weight: 700; padding: .1rem .4rem; border-radius: 4px; margin-left: .35rem; vertical-align: middle; }
 .status-P { background: #e3efe0; color: #2e5e22; }
 .status-PR { background: #fff1cc; color: #7a5b00; }

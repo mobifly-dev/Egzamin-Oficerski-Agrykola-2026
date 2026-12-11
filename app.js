@@ -154,6 +154,17 @@
     return img;
   }
 
+  // --- lightbox: tap/click on any vehicle photo shows it enlarged (native <dialog>, Esc closes) ---
+  function openLightbox(src) {
+    const box = $('lightbox');
+    $('lightbox-img').src = src;
+    if (!box.open) box.showModal();
+  }
+  function closeLightbox() {
+    const box = $('lightbox');
+    if (box.open) box.close();
+  }
+
   // --- quiz state ---
   let state = null;
   let timerId = null;
@@ -220,6 +231,7 @@
     questionNodes(qText, item.q.question);
     if (settings.showStatus) qText.appendChild(statusBadge(item.q.status));
     setImage($('q-image'), item.q);
+    closeLightbox(); // the enlarged photo of the previous question must not stay on top
 
     const box = $('q-answers');
     box.replaceChildren();
@@ -471,7 +483,7 @@
     let lastSection = null;
     bank.questions.forEach((q) => {
       if (sec && q.section !== sec) return;
-      // Vehicles: the question text is always the same and distractors are other vehicles,
+      // Vehicles: the question text is the same within a type and distractors are other vehicles,
       // so only the correct name is searched (otherwise "T-72" would list unrelated vehicles).
       const haystack = bank.searchCorrectOnly ? q.answers[q.correct] : plainQuestion(q.question) + ' ' + q.answers.join(' ');
       if (term && !haystack.toLowerCase().includes(term)) return;
@@ -577,8 +589,17 @@
       });
     });
 
+    // Photos are created dynamically (quiz, browse, results), so one delegated listener covers all.
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('q-image') && e.target.src) openLightbox(e.target.src);
+    });
+    // Any click inside the lightbox (photo or backdrop) closes it.
+    $('lightbox').addEventListener('click', closeLightbox);
+
     // Keyboard: A-D or 1-4 on the question screen
     document.addEventListener('keydown', (e) => {
+      // While the photo is enlarged, keys must not answer a question the user cannot see.
+      if ($('lightbox').open) return;
       if ($('screen-quiz').hidden || !state || state.locked) return;
       const k = e.key.toUpperCase();
       let pos = LETTERS.indexOf(k);
@@ -594,7 +615,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.10.0';
+  const APP_VERSION = '1.10.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

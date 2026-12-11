@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.10.0">
+  <link rel="stylesheet" href="style.css?v=1.10.1">
 </head>
 <body>
   <header class="topbar">
@@ -75,7 +75,7 @@
       <div class="mode-list" data-bank="vehicles">
         <button type="button" class="mode" data-mode="full">
           <strong>Pełny test</strong>
-          <span>Wszystkie pojazdy (<span id="count-vehicles"></span>). Pytanie: „Jaki to pojazd?” + zdjęcie.</span>
+          <span>Wszystkie pojazdy (<span id="count-vehicles"></span>). Pytanie o pojazd na zdjęciu.</span>
         </button>
         <button type="button" class="mode" data-mode="custom">
           <strong>Test własny</strong>
@@ -166,8 +166,13 @@
     </section>
   </main>
 
-  <script src="questions.js?v=1.10.0"></script>
-  <script src="vehicles.js?v=1.10.0"></script>
-  <script src="app.js?v=1.10.0"></script>
+  <!-- Enlarged vehicle photo (opened by clicking any .q-image) -->
+  <dialog id="lightbox" class="lightbox" aria-label="Powiększone zdjęcie">
+    <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
+  </dialog>
+
+  <script src="questions.js?v=1.10.1"></script>
+  <script src="vehicles.js?v=1.10.1"></script>
+  <script src="app.js?v=1.10.1"></script>
 </body>
 </html>
