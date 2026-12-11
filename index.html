@@ -8,10 +8,15 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.10.1">
+  <link rel="stylesheet" href="style.css?v=1.10.2">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn-back" id="btn-back" aria-label="Wstecz" title="Wstecz" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
     <h1>Egzamin Oficerski TSW - Agrykola 2026</h1>
     <div class="topbar-right">
       <button type="button" class="btn-link" id="btn-home" hidden>Menu</button>
@@ -171,8 +176,8 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.10.1"></script>
-  <script src="vehicles.js?v=1.10.1"></script>
-  <script src="app.js?v=1.10.1"></script>
+  <script src="questions.js?v=1.10.2"></script>
+  <script src="vehicles.js?v=1.10.2"></script>
+  <script src="app.js?v=1.10.2"></script>
 </body>
 </html>

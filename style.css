@@ -32,6 +32,18 @@ body {
   color: #fff;
 }
 .topbar h1 { font-size: 1.1rem; margin: 0; }
+/* Outside the start screen: back button on the left, title centered between equal side columns */
+.topbar-left { display: none; }
+.topbar.nested { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; }
+.topbar.nested .topbar-left { display: flex; align-items: center; }
+.topbar.nested h1 { text-align: center; }
+.topbar.nested .topbar-right { justify-content: flex-end; }
+.btn-back {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; margin-left: -.5rem; padding: 0;
+  background: none; border: 0; border-radius: 50%; color: #fff; cursor: pointer;
+}
+.btn-back:hover, .btn-back:focus-visible { background: rgba(255, 255, 255, .15); }
 .topbar .btn-link { color: #fff; }
 .topbar-right { display: flex; align-items: center; gap: .75rem; }
 .app-version { font-size: 10px; opacity: .8; }

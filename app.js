@@ -120,7 +120,10 @@
   }
   function show(screen) {
     ['screen-start', 'screen-quiz', 'screen-result', 'screen-browse'].forEach((id) => { $(id).hidden = id !== screen; });
-    $('btn-home').hidden = screen === 'screen-start';
+    const nested = screen !== 'screen-start';
+    $('btn-home').hidden = !nested;
+    $('btn-back').hidden = !nested;
+    $('topbar').classList.toggle('nested', nested);
     window.scrollTo(0, 0);
   }
   function shuffle(arr) {
@@ -569,6 +572,8 @@
     });
 
     $('btn-home').addEventListener('click', goHome);
+    // Every non-start screen is opened from the menu, so "back" returns to the menu.
+    $('btn-back').addEventListener('click', goHome);
     $('r-menu').addEventListener('click', goHome);
     $('r-again').addEventListener('click', () => {
       const m = state.mode;
@@ -615,7 +620,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.10.1';
+  const APP_VERSION = '1.10.2';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
