@@ -28,11 +28,12 @@
     vehicles: {
       questions: window.VEHICLES || [],
       history: 'tsw2026.vehicles.history',
-      wrongIds: 'tsw2026.vehicles.wrongIds',
+      // v2: vehicle set replaced on 2026-12-11 (ids renumbered), old ids would point to other vehicles.
+      wrongIds: 'tsw2026.vehicles.v2.wrongIds',
       sectionsLabel: 'Typy pojazdów',
       sectionLabel: 'Typ pojazdu',
       sectionAll: 'Wszystkie typy',
-      searchHint: 'np. T-72, BTR, Buk',
+      searchHint: 'np. T-72, BTR, MiG',
       searchCorrectOnly: true,
       modePrefix: 'Pojazdy FR - '
     }
@@ -593,7 +594,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.9.8';
+  const APP_VERSION = '1.10.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

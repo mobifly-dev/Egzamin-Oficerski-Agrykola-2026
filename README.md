@@ -13,7 +13,7 @@ Statyczna aplikacja HTML/JS/CSS, bez zależności i bez kroku budowania.
 - Test własny - wybór działów, liczby pytań, losowanie, pomijanie [DS], tylko pytania z błędami z poprzednich podejść.
 
 ## Pojazdy Federacji Rosyjskiej (osobny test)
-Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 60 pojazdów w 10 typach), własna historia i pula błędnych pytań. Pytanie zawsze „Jaki to pojazd?” + zdjęcie, 3 dystraktory z tego samego typu.
+Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 8 typach, zestaw wg listy z 2026-12-11), własna historia i pula błędnych pytań. Pytanie zawsze „Jaki to pojazd?” + zdjęcie, 3 dystraktory z tego samego typu.
 - Pełny test - wszystkie pojazdy (kolejność wg ustawienia „Losuj kolejność pytań”).
 - Test własny - wybór typów, liczby pytań, losowanie, tylko pytania z błędami.
 - Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.
@@ -28,5 +28,5 @@ Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 60 pojazdów 
 
 ## Aktualizacja pytań
 1. `questions.js` jest generowany z bazy pytań (skrypty `zrodla/gen.py` w bazie wiedzy projektu) - nie edytuj go ręcznie.
-   `vehicles.js` i `img/pojazdy/NN.jpg` są generowane z PDF `pojazdy-rosyjskie.pdf` skryptami `zrodla/extract_pojazdy.py` (obrazki) i `zrodla/gen_pojazdy.py` (pytania, dystraktory) - też nie edytuj ręcznie. Zdjęcia są w cache service workera (offline).
+   `vehicles.js` jest generowany skryptem `zrodla/gen_pojazdy.py` (pytania, dystraktory) - też nie edytuj ręcznie. Zdjęcia `img/pojazdy/NN.jpg` (NN = pozycja w `VEHICLES`): część z PDF `pojazdy-rosyjskie.pdf` (`zrodla/extract_pojazdy.py`), brakujące z Wikimedia Commons na wolnych licencjach - autor i licencja są w polu „Źródło” pytania (wymóg CC BY / CC BY-SA). Zdjęcia są w cache service workera (offline).
 2. Podbij wersję: `./bump-version.sh 1.7.1` (ustawia `APP_VERSION` w `app.js`, `?v=` przy plikach w `index.html` i `version.json`). Aplikacja co 10 min i po powrocie do karty pobiera `version.json` z pominięciem cache; jeśli wersja na serwerze różni się od działającej, pokazuje pasek „Przeładuj”. Kliknięcie wyrejestrowuje SW, czyści cache i ładuje stronę od nowa. Wersja jest widoczna w prawym górnym rogu.
