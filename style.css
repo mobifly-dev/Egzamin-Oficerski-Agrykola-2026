@@ -214,3 +214,14 @@ select { padding-right: 1.75rem; }
 .kb-details { margin: 0 0 .5rem; color: var(--muted); font-size: .92rem; }
 .kb-why { margin: 0; padding: .4rem .6rem; background: var(--ok-bg); color: #145a27; border-radius: 6px; font-size: .92rem; }
 .kb-item mark { background: #ffe58a; color: inherit; padding: 0 .1em; border-radius: 2px; }
+/* Kalendarium: date | event table, bold rows = absolute minimum */
+.kb-timeline { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: .75rem; }
+.kb-timeline th, .kb-timeline td { text-align: left; vertical-align: top; padding: .35rem .6rem; border-bottom: 1px solid var(--border); }
+.kb-timeline tr:last-child th, .kb-timeline tr:last-child td { border-bottom: 0; }
+.kb-timeline th { width: 8.5rem; white-space: nowrap; }
+.kb-timeline tr.is-key { background: #fdf3ea; }
+.kb-timeline tr.is-key td { font-weight: 700; }
+.kb-timeline mark { background: #ffe58a; color: inherit; padding: 0 .1em; border-radius: 2px; }
+@media (max-width: 480px) {
+  .kb-timeline th { width: auto; white-space: normal; min-width: 5.5rem; }
+}

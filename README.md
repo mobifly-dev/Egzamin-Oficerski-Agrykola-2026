@@ -20,7 +20,8 @@ Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 
 
 ## Baza wiedzy
 Materiał do nauki (bez testów): Historia Polski i Historia Sztuki Wojennej - pytanie, data (z opisem, czego dotyczy), odpowiedź, rozwinięcie i (w Historii Sztuki Wojennej) „Dlaczego o tym mówimy”. Wyszukiwarka (z podświetleniem trafień) i filtr działu.
-`knowledge.js` jest generowany z PDF „Pigułka - Historia Polski” i „Pigułka - Historia Sztuki Wojennej” skryptem `zrodla/gen_wiedza.py` (tekst 1:1 z PDF, rola linii rozpoznawana po stylu czcionki) - nie edytuj ręcznie.
+Historia Polski - kalendarium: tabela dat 966 - współcześnie wg okresów, pogrubione = absolutne minimum (filtr „Tylko absolutne minimum”).
+`knowledge.js` jest generowany z PDF „Pigułka - Historia Polski”, „Pigułka - Historia Sztuki Wojennej” i „Tabela dat - Historia Polski” skryptem `zrodla/gen_wiedza.py` (tekst 1:1 z PDF, rola linii rozpoznawana po stylu czcionki) - nie edytuj ręcznie.
 
 ## Ustawienia (zapisywane w localStorage)
 - Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone).

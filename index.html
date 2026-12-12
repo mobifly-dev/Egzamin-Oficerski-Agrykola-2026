@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.11.0">
+  <link rel="stylesheet" href="style.css?v=1.12.0">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -99,6 +99,10 @@
           <strong>Historia Polski</strong>
           <span>Pytania i odpowiedzi (<span id="count-kb-hp"></span>), z wyszukiwarką.</span>
         </button>
+        <button type="button" class="mode" data-kb="hpk">
+          <strong>Historia Polski - kalendarium</strong>
+          <span>Tabela dat 966 - współcześnie (<span id="count-kb-hpk"></span>), z wyszukiwarką.</span>
+        </button>
         <button type="button" class="mode" data-kb="hsw">
           <strong>Historia Sztuki Wojennej</strong>
           <span>Pytania i odpowiedzi (<span id="count-kb-hsw"></span>), z wyszukiwarką.</span>
@@ -172,12 +176,13 @@
       <div class="card browse-tools">
         <h2 id="kb-title"></h2>
         <p class="hint" id="kb-subtitle"></p>
-        <label>Szukaj w pytaniach, datach i odpowiedziach
-          <input type="search" id="kb-search" placeholder="np. Piłsudski, 1920, oskrzydlenie">
+        <label><span id="kb-search-label">Szukaj</span>
+          <input type="search" id="kb-search">
         </label>
-        <label>Dział
-          <select id="kb-section"><option value="">Wszystkie działy</option></select>
+        <label><span id="kb-section-label">Dział</span>
+          <select id="kb-section"></select>
         </label>
+        <label class="check" id="kb-only-key-row"><input type="checkbox" id="kb-only-key"> Tylko absolutne minimum (pogrubione)</label>
         <p class="hint" id="kb-count"></p>
       </div>
       <div id="kb-list"></div>
@@ -205,9 +210,9 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.11.0"></script>
-  <script src="vehicles.js?v=1.11.0"></script>
-  <script src="knowledge.js?v=1.11.0"></script>
-  <script src="app.js?v=1.11.0"></script>
+  <script src="questions.js?v=1.12.0"></script>
+  <script src="vehicles.js?v=1.12.0"></script>
+  <script src="knowledge.js?v=1.12.0"></script>
+  <script src="app.js?v=1.12.0"></script>
 </body>
 </html>

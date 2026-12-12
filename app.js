@@ -521,8 +521,33 @@
   const KNOWLEDGE = window.KNOWLEDGE || {};
   let kbDoc = null;
 
+  // Two document types: 'qa' (question cards from "Pigułka") and 'timeline' (date table, rows).
+  const KB_TYPES = {
+    qa: {
+      rows: (s) => s.items,
+      sectionName: (s) => s.no + '. ' + s.title,
+      sectionLabel: 'Dział',
+      sectionAll: 'Wszystkie działy',
+      searchLabel: 'Szukaj w pytaniach, datach i odpowiedziach',
+      searchHint: 'np. Piłsudski, 1920, oskrzydlenie',
+      countLabel: 'Wyświetlono pytań: ',
+      text: (it) => [it.no, it.question, it.answer, it.details, it.why].concat(it.dates.map((d) => d.date + ' ' + d.label)).join(' ')
+    },
+    timeline: {
+      rows: (s) => s.rows,
+      sectionName: (s) => s.title,
+      sectionLabel: 'Okres',
+      sectionAll: 'Wszystkie okresy',
+      searchLabel: 'Szukaj w datach i wydarzeniach',
+      searchHint: 'np. 1410, unia, Solidarność',
+      countLabel: 'Wyświetlono dat: ',
+      text: (r) => r.date + ' ' + r.event
+    }
+  };
+  const kbType = (doc) => KB_TYPES[doc.type] || KB_TYPES.qa;
+
   function kbItems(doc) {
-    return doc.sections.reduce((n, s) => n + s.items.length, 0);
+    return doc.sections.reduce((n, s) => n + kbType(doc).rows(s).length, 0);
   }
 
   // Wraps every occurrence of term in <mark> using text nodes only (content never parsed as HTML).
@@ -550,15 +575,22 @@
     kbDoc = doc;
     $('kb-title').textContent = doc.title;
     $('kb-subtitle').textContent = doc.subtitle;
+    const type = kbType(doc);
+    $('kb-section-label').textContent = type.sectionLabel;
+    $('kb-search-label').textContent = type.searchLabel;
+    $('kb-search').placeholder = type.searchHint;
     const sel = $('kb-section');
-    const all = el('option', null, 'Wszystkie działy');
+    const all = el('option', null, type.sectionAll);
     all.value = '';
     sel.replaceChildren(all);
-    doc.sections.forEach((s) => {
-      const o = el('option', null, s.no + '. ' + s.title);
-      o.value = s.no;
+    // option value = section index (timeline periods have no number)
+    doc.sections.forEach((s, i) => {
+      const o = el('option', null, type.sectionName(s));
+      o.value = String(i);
       sel.appendChild(o);
     });
+    $('kb-only-key-row').hidden = doc.type !== 'timeline';
+    $('kb-only-key').checked = false;
     $('kb-search').value = '';
     show('screen-kb');
     renderKnowledge();
@@ -568,19 +600,24 @@
     const doc = kbDoc;
     const term = $('kb-search').value.trim().toLowerCase();
     const sec = $('kb-section').value;
+    const type = kbType(doc);
+    const onlyKey = doc.type === 'timeline' && $('kb-only-key').checked;
     const list = $('kb-list');
     list.replaceChildren();
     let shown = 0;
-    doc.sections.forEach((s) => {
-      if (sec && s.no !== sec) return;
-      const items = s.items.filter((it) => {
-        if (!term) return true;
-        const hay = [it.no, it.question, it.answer, it.details, it.why]
-          .concat(it.dates.map((d) => d.date + ' ' + d.label)).join(' ').toLowerCase();
-        return hay.includes(term);
+    doc.sections.forEach((s, si) => {
+      if (sec && String(si) !== sec) return;
+      const items = type.rows(s).filter((it) => {
+        if (onlyKey && !it.key) return false;
+        return !term || type.text(it).toLowerCase().includes(term);
       });
       if (!items.length) return;
-      list.appendChild(el('h2', 'browse-section-title', s.no + '. ' + s.title));
+      list.appendChild(el('h2', 'browse-section-title', type.sectionName(s)));
+      if (doc.type === 'timeline') {
+        shown += items.length;
+        list.appendChild(timelineTable(items, term));
+        return;
+      }
       items.forEach((it) => {
         shown++;
         const card = el('article', 'kb-item');
@@ -609,12 +646,27 @@
         list.appendChild(card);
       });
     });
-    $('kb-count').textContent = 'Wyświetlono pytań: ' + shown + ' z ' + kbItems(doc) + '.';
+    $('kb-count').textContent = type.countLabel + shown + ' z ' + kbItems(doc) + '.';
+  }
+
+  // Kalendarium: one table per period; bold row = "absolutne minimum" in the source PDF.
+  function timelineTable(rows, term) {
+    const table = el('table', 'kb-timeline');
+    const body = el('tbody');
+    rows.forEach((r) => {
+      const tr = el('tr', r.key ? 'is-key' : null);
+      tr.appendChild(highlight(el('th', 'kb-date'), r.date, term));
+      tr.appendChild(highlight(el('td'), r.event, term));
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    return table;
   }
 
   function bindKnowledge() {
     $('kb-search').addEventListener('input', renderKnowledge);
     $('kb-section').addEventListener('change', renderKnowledge);
+    $('kb-only-key').addEventListener('change', renderKnowledge);
     document.querySelectorAll('.mode[data-kb]').forEach((b) => {
       const doc = KNOWLEDGE[b.dataset.kb];
       $('count-kb-' + b.dataset.kb).textContent = doc ? kbItems(doc) : 0;
@@ -727,7 +779,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.11.0';
+  const APP_VERSION = '1.12.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
