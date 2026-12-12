@@ -8,7 +8,7 @@ const q = '?v=' + VERSION;
 // Images carry no ?v=: each version gets a fresh cache filled with cache: 'reload' (see install).
 importScripts('vehicles.js' + q);
 const IMAGES = (self.VEHICLES || []).map((v) => v.image).filter(Boolean);
-const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
+const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'knowledge.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the HTTP cache (GitHub Pages sends max-age=600),

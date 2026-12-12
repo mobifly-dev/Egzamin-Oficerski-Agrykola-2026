@@ -119,7 +119,7 @@
     return n;
   }
   function show(screen) {
-    ['screen-start', 'screen-quiz', 'screen-result', 'screen-browse'].forEach((id) => { $(id).hidden = id !== screen; });
+    ['screen-start', 'screen-quiz', 'screen-result', 'screen-browse', 'screen-kb'].forEach((id) => { $(id).hidden = id !== screen; });
     const nested = screen !== 'screen-start';
     $('btn-back').hidden = !nested;
     $('topbar').classList.toggle('nested', nested);
@@ -517,6 +517,114 @@
     $('browse-only-correct').addEventListener('change', renderBrowse);
   }
 
+  // --- knowledge base: question + answer study material (knowledge.js, generated from PDFs) ---
+  const KNOWLEDGE = window.KNOWLEDGE || {};
+  let kbDoc = null;
+
+  function kbItems(doc) {
+    return doc.sections.reduce((n, s) => n + s.items.length, 0);
+  }
+
+  // Wraps every occurrence of term in <mark> using text nodes only (content never parsed as HTML).
+  function highlight(target, text, term) {
+    if (!term) {
+      target.textContent = text;
+      return target;
+    }
+    const lower = text.toLowerCase();
+    let last = 0;
+    let idx = lower.indexOf(term);
+    while (idx >= 0) {
+      target.appendChild(document.createTextNode(text.slice(last, idx)));
+      target.appendChild(el('mark', null, text.slice(idx, idx + term.length)));
+      last = idx + term.length;
+      idx = lower.indexOf(term, last);
+    }
+    target.appendChild(document.createTextNode(text.slice(last)));
+    return target;
+  }
+
+  function openKnowledge(id) {
+    const doc = KNOWLEDGE[id];
+    if (!doc) return;
+    kbDoc = doc;
+    $('kb-title').textContent = doc.title;
+    $('kb-subtitle').textContent = doc.subtitle;
+    const sel = $('kb-section');
+    const all = el('option', null, 'Wszystkie działy');
+    all.value = '';
+    sel.replaceChildren(all);
+    doc.sections.forEach((s) => {
+      const o = el('option', null, s.no + '. ' + s.title);
+      o.value = s.no;
+      sel.appendChild(o);
+    });
+    $('kb-search').value = '';
+    show('screen-kb');
+    renderKnowledge();
+  }
+
+  function renderKnowledge() {
+    const doc = kbDoc;
+    const term = $('kb-search').value.trim().toLowerCase();
+    const sec = $('kb-section').value;
+    const list = $('kb-list');
+    list.replaceChildren();
+    let shown = 0;
+    doc.sections.forEach((s) => {
+      if (sec && s.no !== sec) return;
+      const items = s.items.filter((it) => {
+        if (!term) return true;
+        const hay = [it.no, it.question, it.answer, it.details, it.why]
+          .concat(it.dates.map((d) => d.date + ' ' + d.label)).join(' ').toLowerCase();
+        return hay.includes(term);
+      });
+      if (!items.length) return;
+      list.appendChild(el('h2', 'browse-section-title', s.no + '. ' + s.title));
+      items.forEach((it) => {
+        shown++;
+        const card = el('article', 'kb-item');
+        const head = el('h3', 'kb-q');
+        head.appendChild(el('span', 'kb-no', it.no));
+        head.appendChild(highlight(el('span'), it.question, term));
+        card.appendChild(head);
+        if (it.dates.length) {
+          const dates = el('ul', 'kb-dates');
+          it.dates.forEach((d) => {
+            const li = el('li');
+            li.appendChild(highlight(el('strong', 'kb-date'), d.date, term));
+            if (d.label) li.appendChild(highlight(el('span', 'kb-date-label'), d.label, term));
+            dates.appendChild(li);
+          });
+          card.appendChild(dates);
+        }
+        card.appendChild(highlight(el('p', 'kb-answer'), it.answer, term));
+        if (it.details) card.appendChild(highlight(el('p', 'kb-details'), it.details, term));
+        if (it.why) {
+          const why = el('p', 'kb-why');
+          why.appendChild(el('strong', null, 'Dlaczego o tym mówimy: '));
+          why.appendChild(highlight(el('span'), it.why, term));
+          card.appendChild(why);
+        }
+        list.appendChild(card);
+      });
+    });
+    $('kb-count').textContent = 'Wyświetlono pytań: ' + shown + ' z ' + kbItems(doc) + '.';
+  }
+
+  function bindKnowledge() {
+    $('kb-search').addEventListener('input', renderKnowledge);
+    $('kb-section').addEventListener('change', renderKnowledge);
+    document.querySelectorAll('.mode[data-kb]').forEach((b) => {
+      const doc = KNOWLEDGE[b.dataset.kb];
+      $('count-kb-' + b.dataset.kb).textContent = doc ? kbItems(doc) : 0;
+      b.addEventListener('click', () => {
+        clearTimers();
+        openKnowledge(b.dataset.kb);
+      });
+    });
+  }
+
   function bindSettings() {
     const delay = $('set-delay');
     delay.value = String(settings.delay);
@@ -547,9 +655,10 @@
     $('count-vehicles').textContent = BANKS.vehicles.questions.length;
     bindSettings();
     bindBrowse();
+    bindKnowledge();
     renderHistory();
 
-    document.querySelectorAll('.mode').forEach((b) => {
+    document.querySelectorAll('.mode[data-mode]').forEach((b) => {
       b.addEventListener('click', () => runMode(BANKS[b.closest('.mode-list').dataset.bank], b.dataset.mode));
     });
     $('sections-all').addEventListener('click', () => {
@@ -618,7 +727,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.10.3';
+  const APP_VERSION = '1.11.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

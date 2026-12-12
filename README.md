@@ -18,6 +18,10 @@ Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 
 - Test własny - wybór typów, liczby pytań, losowanie, tylko pytania z błędami.
 - Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.
 
+## Baza wiedzy
+Materiał do nauki (bez testów): Historia Polski i Historia Sztuki Wojennej - pytanie, data (z opisem, czego dotyczy), odpowiedź, rozwinięcie i (w Historii Sztuki Wojennej) „Dlaczego o tym mówimy”. Wyszukiwarka (z podświetleniem trafień) i filtr działu.
+`knowledge.js` jest generowany z PDF „Pigułka - Historia Polski” i „Pigułka - Historia Sztuki Wojennej” skryptem `zrodla/gen_wiedza.py` (tekst 1:1 z PDF, rola linii rozpoznawana po stylu czcionki) - nie edytuj ręcznie.
+
 ## Ustawienia (zapisywane w localStorage)
 - Pokazuj poprawne / niepoprawne odpowiedzi (domyślnie włączone).
 - Dźwięk poprawnej / błędnej odpowiedzi (domyślnie włączony, generowany przez Web Audio - bez plików).

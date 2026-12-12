@@ -198,3 +198,19 @@ select { padding-right: 1.75rem; }
 .browse-item li.correct { background: var(--ok-bg); color: #145a27; font-weight: 600; }
 .browse-item li.correct::after { content: " ✓"; }
 .browse-item .meta { color: var(--muted); font-size: .85rem; margin: .5rem 0 0; }
+
+/* Knowledge base (Historia Polski / Historia Sztuki Wojennej) */
+.browse-tools h2 { margin-bottom: 0; }
+.browse-tools h2 + .hint { margin-top: .15rem; }
+.kb-item { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--accent-2); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: .75rem; }
+.kb-q { display: flex; gap: .5rem; align-items: baseline; font-size: 1.05rem; margin: 0 0 .4rem; color: var(--accent); }
+.kb-no { flex: none; font-size: .85rem; font-weight: 700; color: #fff; background: var(--accent); border-radius: 4px; padding: .05rem .4rem; }
+.kb-dates { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem .5rem; padding: 0; margin: 0 0 .6rem; }
+.kb-dates li { background: #fbeceb; border: 1px solid #efc9c5; border-radius: 6px; padding: .15rem .5rem; font-size: .9rem; }
+.kb-date { color: #a8362b; }
+.kb-date-label { color: var(--muted); margin-left: .35rem; }
+.kb-date-label::before { content: "- "; }
+.kb-answer { margin: 0 0 .5rem; }
+.kb-details { margin: 0 0 .5rem; color: var(--muted); font-size: .92rem; }
+.kb-why { margin: 0; padding: .4rem .6rem; background: var(--ok-bg); color: #145a27; border-radius: 6px; font-size: .92rem; }
+.kb-item mark { background: #ffe58a; color: inherit; padding: 0 .1em; border-radius: 2px; }
