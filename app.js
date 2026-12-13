@@ -143,16 +143,22 @@
     if (!status) return document.createTextNode('');
     return el('span', 'status status-' + status, '[' + status + ']');
   }
+  // Image files keep the same names across versions while their content changes (1.10.0 renumbered
+  // them), so the URL carries ?v= like the other assets. Without it a still-active service worker
+  // of an older version serves its cached photo for the new question.
+  function imageUrl(q) {
+    return q.image + '?v=' + APP_VERSION;
+  }
   // alt must not contain the vehicle name - it would reveal the answer.
   function setImage(img, q) {
     img.hidden = !q.image;
-    if (q.image) img.src = q.image; else img.removeAttribute('src');
+    if (q.image) img.src = imageUrl(q); else img.removeAttribute('src');
   }
   function imageNode(q) {
     const img = el('img', 'q-image');
     img.alt = 'Zdjęcie pojazdu';
     img.loading = 'lazy';
-    img.src = q.image;
+    img.src = imageUrl(q);
     return img;
   }
 
@@ -786,7 +792,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.13.0';
+  const APP_VERSION = '1.13.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
@@ -802,6 +808,7 @@
   // sw.js never caches version.json.
   function checkVersion() {
     if (!location.protocol.startsWith('http')) return;
+    if (staleServiceWorker()) $('update-banner').hidden = false;
     fetch(VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -810,6 +817,17 @@
         if (remote && remote !== APP_VERSION) $('update-banner').hidden = false;
       })
       .catch(() => { /* offline */ });
+  }
+
+  // Second banner rule: index.html always comes from the network, so new code can run while an
+  // older service worker still controls the page (the new one waits: no skipWaiting, and on Android
+  // a plain reload does not activate it). That old worker serves its own cached, unversioned files.
+  // hardReload unregisters it, so after the reload there is no stale controller and no loop.
+  function staleServiceWorker() {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!sw) return false;
+    const v = new URL(sw.scriptURL).searchParams.get('v');
+    return !!v && v !== APP_VERSION;
   }
 
   function startVersionChecks() {

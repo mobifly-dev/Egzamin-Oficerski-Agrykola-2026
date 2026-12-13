@@ -5,9 +5,10 @@ const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = 'tsw2026-' + VERSION;
 const q = '?v=' + VERSION;
 // vehicles.js defines self.VEHICLES; its image paths are precached so the vehicle test works offline.
-// Images carry no ?v=: each version gets a fresh cache filled with cache: 'reload' (see install).
+// Images carry ?v= like the other assets (app.js adds it to every src), because their file names
+// are reused across versions with different content.
 importScripts('vehicles.js' + q);
-const IMAGES = (self.VEHICLES || []).map((v) => v.image).filter(Boolean);
+const IMAGES = (self.VEHICLES || []).map((v) => v.image).filter(Boolean).map((f) => f + q);
 const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'knowledge.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
 
 self.addEventListener('install', (e) => {
@@ -51,6 +52,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Versioned assets: cache first.
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  // Versioned assets: cache first, only from this version's cache. caches.match() without a
+  // cache name searches every cache, so a not-yet-deleted older cache could answer first.
+  e.respondWith(caches.open(CACHE).then((c) => c.match(req)).then((hit) => hit || fetch(req)));
 });
