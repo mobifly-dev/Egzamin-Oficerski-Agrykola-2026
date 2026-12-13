@@ -213,6 +213,8 @@ select { padding-right: 1.75rem; }
 .kb-answer { margin: 0 0 .5rem; }
 .kb-details { margin: 0 0 .5rem; color: var(--muted); font-size: .92rem; }
 .kb-why { margin: 0; padding: .4rem .6rem; background: var(--ok-bg); color: #145a27; border-radius: 6px; font-size: .92rem; }
+.kb-why + .kb-short { margin-top: .4rem; }
+.kb-short { margin: 0; padding: .4rem .6rem; background: #dcecf8; color: #1b4a72; border-radius: 6px; font-size: .92rem; }
 .kb-item mark { background: #ffe58a; color: inherit; padding: 0 .1em; border-radius: 2px; }
 /* Kalendarium: date | event table, bold rows = absolute minimum */
 .kb-timeline { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: .75rem; }

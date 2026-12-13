@@ -531,7 +531,7 @@
       searchLabel: 'Szukaj w pytaniach, datach i odpowiedziach',
       searchHint: 'np. Piłsudski, 1920, oskrzydlenie',
       countLabel: 'Wyświetlono pytań: ',
-      text: (it) => [it.no, it.question, it.answer, it.details, it.why].concat(it.dates.map((d) => d.date + ' ' + d.label)).join(' ')
+      text: (it) => [it.no, it.question, it.answer, it.details, it.why, it.short || ''].concat(it.dates.map((d) => d.date + ' ' + d.label)).join(' ')
     },
     timeline: {
       rows: (s) => s.rows,
@@ -642,6 +642,13 @@
           why.appendChild(el('strong', null, 'Dlaczego o tym mówimy: '));
           why.appendChild(highlight(el('span'), it.why, term));
           card.appendChild(why);
+        }
+        // "W skrócie": our own summary (who fought whom, who won, how) - not part of the PDF
+        if (it.short) {
+          const short = el('p', 'kb-short');
+          short.appendChild(el('strong', null, 'W skrócie: '));
+          short.appendChild(highlight(el('span'), it.short, term));
+          card.appendChild(short);
         }
         list.appendChild(card);
       });
@@ -779,7 +786,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.12.0';
+  const APP_VERSION = '1.13.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

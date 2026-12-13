@@ -19,7 +19,8 @@ Niezależny od egzaminu oficerskiego: własna baza (`vehicles.js`, 36 zdjęć w 
 - Wszystkie pojazdy i poprawne nazwy - przegląd zdjęć z wyszukiwarką i filtrem typu.
 
 ## Baza wiedzy
-Materiał do nauki (bez testów): Historia Polski i Historia Sztuki Wojennej - pytanie, data (z opisem, czego dotyczy), odpowiedź, rozwinięcie i (w Historii Sztuki Wojennej) „Dlaczego o tym mówimy”. Wyszukiwarka (z podświetleniem trafień) i filtr działu.
+Materiał do nauki (bez testów): Historia Polski i Historia Sztuki Wojennej - pytanie, data (z opisem, czego dotyczy), odpowiedź, rozwinięcie i (w Historii Sztuki Wojennej) „Dlaczego o tym mówimy”. W Historii Sztuki Wojennej każdy punkt ma też ramkę „W skrócie” (kto z kim walczył, kto wygrał i jak) - to własne streszczenie na podstawie treści PDF, nie część dokumentu (`zrodla/w_skrocie_hsw.json`).
+Wyszukiwarka (z podświetleniem trafień) i filtr działu.
 Historia Polski - kalendarium: tabela dat 966 - współcześnie wg okresów, pogrubione = absolutne minimum (filtr „Tylko absolutne minimum”).
 `knowledge.js` jest generowany z PDF „Pigułka - Historia Polski”, „Pigułka - Historia Sztuki Wojennej” i „Tabela dat - Historia Polski” skryptem `zrodla/gen_wiedza.py` (tekst 1:1 z PDF, rola linii rozpoznawana po stylu czcionki) - nie edytuj ręcznie.
 
