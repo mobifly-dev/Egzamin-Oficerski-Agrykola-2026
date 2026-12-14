@@ -39,20 +39,25 @@ self.addEventListener('fetch', (e) => {
 
   // Page navigation: network first (always the newest index.html when online,
   // which references versioned assets), cached copy when offline.
+  // The network copy is NOT written into the cache: while a new version is deployed but this
+  // (older) worker still runs, that copy would reference ?v= assets this cache does not have,
+  // and an offline start would show the page without CSS and JS. install already stores the
+  // index.html that matches this cache.
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-cache' })
-        .then((r) => {
-          const copy = r.clone();
-          caches.open(CACHE).then((c) => c.put('index.html', copy));
-          return r;
-        })
-        .catch(() => caches.match('index.html').then((hit) => hit || caches.match('./')))
+        .catch(() => caches.open(CACHE)
+          .then((c) => c.match('index.html'))
+          .then((hit) => hit || caches.match('./')))
     );
     return;
   }
 
   // Versioned assets: cache first, only from this version's cache. caches.match() without a
   // cache name searches every cache, so a not-yet-deleted older cache could answer first.
-  e.respondWith(caches.open(CACHE).then((c) => c.match(req)).then((hit) => hit || fetch(req)));
+  // Network failure: any cache as a last resort (URLs carry ?v=, so a hit is still the right file).
+  // A Cache Storage error (e.g. evicted storage) must not block the network path.
+  const own = caches.open(CACHE).then((c) => c.match(req)).catch(() => undefined);
+  e.respondWith(own.then((hit) => hit || fetch(req).catch((err) =>
+    caches.match(req).then((any) => any || Promise.reject(err)))));
 });

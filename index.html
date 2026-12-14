@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.13.1">
+  <link rel="stylesheet" href="style.css?v=1.13.2">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -210,9 +210,29 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.13.1"></script>
-  <script src="vehicles.js?v=1.13.1"></script>
-  <script src="knowledge.js?v=1.13.1"></script>
-  <script src="app.js?v=1.13.1"></script>
+  <script src="questions.js?v=1.13.2"></script>
+  <script src="vehicles.js?v=1.13.2"></script>
+  <script src="knowledge.js?v=1.13.2"></script>
+  <script src="app.js?v=1.13.2"></script>
+  <script>
+    // Recovery: when versioned assets failed to load (flaky network, broken SW cache), the page
+    // shows unstyled with empty counters. Drop SW registrations and caches, then reload once.
+    // The sessionStorage flag stops a loop when the network is really down.
+    (function () {
+      // style.css defines --accent; link.sheet is not enough (an error page also parses as a sheet).
+      var css = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      var ok = css && document.getElementById('app-version').textContent;
+      var key = 'tsw-recovery';
+      if (ok) { sessionStorage.removeItem(key); return; }
+      if (sessionStorage.getItem(key) || !location.protocol.startsWith('http')) return;
+      sessionStorage.setItem(key, '1');
+      var regs = navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : Promise.resolve([]);
+      regs.then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
+        .then(function () { return window.caches ? caches.keys() : []; })
+        .then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+        .catch(function () { /* reload anyway */ })
+        .then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
+    })();
+  </script>
 </body>
 </html>
