@@ -6,9 +6,10 @@ const CACHE = 'tsw2026-' + VERSION;
 const q = '?v=' + VERSION;
 // vehicles.js defines self.VEHICLES; its image paths are precached so the vehicle test works offline.
 // Images carry ?v= like the other assets (app.js adds it to every src), because their file names
-// are reused across versions with different content.
+// are reused across versions with different content. "images" (1.14.0+) lists every photo of a
+// question; "image" is the older single-photo field.
 importScripts('vehicles.js' + q);
-const IMAGES = (self.VEHICLES || []).map((v) => v.image).filter(Boolean).map((f) => f + q);
+const IMAGES = (self.VEHICLES || []).flatMap((v) => v.images || [v.image]).filter(Boolean).map((f) => f + q);
 const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'knowledge.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
 
 self.addEventListener('install', (e) => {

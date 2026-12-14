@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.13.2">
+  <link rel="stylesheet" href="style.css?v=1.14.0">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -151,7 +151,7 @@
       <div class="progress"><div id="q-bar"></div></div>
       <p class="q-section" id="q-section"></p>
       <h2 class="q-text" id="q-text"></h2>
-      <img class="q-image" id="q-image" alt="Zdjęcie pojazdu" hidden>
+      <div class="q-gallery" id="q-gallery" hidden></div>
       <div class="answers" id="q-answers"></div>
       <p class="hint">Klawiatura: A-D lub 1-4.</p>
     </section>
@@ -210,10 +210,10 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.13.2"></script>
-  <script src="vehicles.js?v=1.13.2"></script>
-  <script src="knowledge.js?v=1.13.2"></script>
-  <script src="app.js?v=1.13.2"></script>
+  <script src="questions.js?v=1.14.0"></script>
+  <script src="vehicles.js?v=1.14.0"></script>
+  <script src="knowledge.js?v=1.14.0"></script>
+  <script src="app.js?v=1.14.0"></script>
   <script>
     // Recovery: when versioned assets failed to load (flaky network, broken SW cache), the page
     // shows unstyled with empty counters. Drop SW registrations and caches, then reload once.

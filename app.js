@@ -146,20 +146,64 @@
   // Image files keep the same names across versions while their content changes (1.10.0 renumbered
   // them), so the URL carries ?v= like the other assets. Without it a still-active service worker
   // of an older version serves its cached photo for the new question.
-  function imageUrl(q) {
-    return q.image + '?v=' + APP_VERSION;
+  function imageUrl(src) {
+    return src + '?v=' + APP_VERSION;
+  }
+  // vehicles.js since 1.14.0 has "images" (all photos); "image" alone is the older format.
+  function imagesOf(q) {
+    return q.images || (q.image ? [q.image] : []);
   }
   // alt must not contain the vehicle name - it would reveal the answer.
-  function setImage(img, q) {
-    img.hidden = !q.image;
-    if (q.image) img.src = imageUrl(q); else img.removeAttribute('src');
-  }
-  function imageNode(q) {
+  function imageNode(src, alt, lazy) {
     const img = el('img', 'q-image');
-    img.alt = 'Zdjęcie pojazdu';
-    img.loading = 'lazy';
-    img.src = imageUrl(q);
+    img.alt = alt;
+    if (lazy) img.loading = 'lazy';
+    img.src = imageUrl(src);
     return img;
+  }
+  // One photo: a plain <img> as before. More photos: a slider built on native CSS scroll-snap.
+  // The browser handles the swipe itself and does not fire "click" after a swipe, so a tap
+  // still opens the lightbox (delegated listener on .q-image) and a swipe never does.
+  function galleryNode(q, lazy) {
+    const srcs = imagesOf(q);
+    if (srcs.length === 1) return imageNode(srcs[0], 'Zdjęcie pojazdu', lazy);
+    const box = el('div', 'gallery');
+    const track = el('div', 'gallery-track');
+    const dots = el('div', 'gallery-dots');
+    srcs.forEach((src, i) => {
+      const label = 'Zdjęcie ' + (i + 1) + ' z ' + srcs.length;
+      track.appendChild(imageNode(src, 'Zdjęcie pojazdu, ' + label.toLowerCase(), lazy));
+      const dot = el('button', 'gallery-dot');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', label);
+      dot.addEventListener('click', () => showSlide(box, i));
+      dots.appendChild(dot);
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => markDot(box, Math.round(track.scrollLeft / track.clientWidth)));
+    }, { passive: true });
+    box.append(track, dots);
+    markDot(box, 0);
+    return box;
+  }
+  function markDot(box, index) {
+    box.querySelectorAll('.gallery-dot').forEach((d, i) => {
+      if (i === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+    });
+  }
+  function showSlide(box, index) {
+    const track = box.querySelector('.gallery-track');
+    const n = track.children.length;
+    const i = (index + n) % n;
+    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    markDot(box, i);
+  }
+  function setGallery(container, q) {
+    container.replaceChildren();
+    container.hidden = !imagesOf(q).length;
+    if (!container.hidden) container.appendChild(galleryNode(q, false));
   }
 
   // --- lightbox: tap/click on any vehicle photo shows it enlarged (native <dialog>, Esc closes) ---
@@ -238,7 +282,7 @@
     qText.textContent = '';
     questionNodes(qText, item.q.question);
     if (settings.showStatus) qText.appendChild(statusBadge(item.q.status));
-    setImage($('q-image'), item.q);
+    setGallery($('q-gallery'), item.q);
     closeLightbox(); // the enlarged photo of the previous question must not stay on top
 
     const box = $('q-answers');
@@ -344,7 +388,7 @@
       head.appendChild(questionNodes(el('strong'), it.q.question));
       head.appendChild(statusBadge(it.q.status));
       li.appendChild(head);
-      if (it.q.image) li.appendChild(imageNode(it.q));
+      if (imagesOf(it.q).length) li.appendChild(galleryNode(it.q, true));
       const yourPos = it.order.indexOf(it.chosen);
       const rightPos = it.order.indexOf(it.q.correct);
       li.appendChild(el('p', 'yours', 'Twoja odpowiedź: ' + LETTERS[yourPos] + ') ' + it.q.answers[it.chosen]));
@@ -504,7 +548,7 @@
       const head = questionNodes(el('p', 'q'), q.question, q.id + '. ');
       head.appendChild(statusBadge(q.status));
       item.appendChild(head);
-      if (q.image) item.appendChild(imageNode(q));
+      if (imagesOf(q).length) item.appendChild(galleryNode(q, true));
       const ul = el('ul');
       q.answers.forEach((a, i) => {
         if (onlyCorrect && i !== q.correct) return;
@@ -777,7 +821,17 @@
     document.addEventListener('keydown', (e) => {
       // While the photo is enlarged, keys must not answer a question the user cannot see.
       if ($('lightbox').open) return;
-      if ($('screen-quiz').hidden || !state || state.locked) return;
+      if ($('screen-quiz').hidden || !state) return;
+      // Left/right arrows switch photos of a multi-photo question (also after answering).
+      const gallery = $('q-gallery').querySelector('.gallery');
+      if (gallery && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const cur = gallery.querySelector('.gallery-dot[aria-current]');
+        const dots = Array.from(gallery.querySelectorAll('.gallery-dot'));
+        showSlide(gallery, dots.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1));
+        e.preventDefault();
+        return;
+      }
+      if (state.locked) return;
       const k = e.key.toUpperCase();
       let pos = LETTERS.indexOf(k);
       if (pos < 0 && k >= '1' && k <= '4') pos = Number(k) - 1;
@@ -792,7 +846,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.13.2';
+  const APP_VERSION = '1.14.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

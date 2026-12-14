@@ -136,6 +136,26 @@ input[type="number"] { display: block; margin-top: .25rem; padding: .4rem; width
 .wrong-list .q-image, .browse-item .q-image { max-height: 200px; margin: .25rem 0 .5rem; }
 .q-image[src] { cursor: zoom-in; }
 
+/* Multi-photo slider: native horizontal scroll with snapping (swipe on touch, dots/arrows otherwise).
+   Fixed slide height + object-fit keeps the answers in place when photos have different sizes. */
+.gallery { margin: 0 auto 1rem; max-width: 640px; }
+.gallery-track {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+.gallery-track .q-image {
+  flex: 0 0 100%; width: 100%; height: min(40vh, 300px); max-height: none; margin: 0;
+  object-fit: contain; border: 0; border-radius: 0; scroll-snap-align: center; scroll-snap-stop: always;
+}
+.gallery-dots { display: flex; justify-content: center; gap: .25rem; margin-top: .35rem; }
+/* Button is a 24px tap target, the visible dot is drawn by ::before */
+.gallery-dot { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.gallery-dot::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--border); transition: background .15s, transform .15s; }
+.gallery-dot[aria-current]::before { background: var(--accent-2); transform: scale(1.25); }
+.wrong-list .gallery, .browse-item .gallery { max-width: 420px; margin: .25rem 0 .5rem; }
+.wrong-list .gallery-track .q-image, .browse-item .gallery-track .q-image { height: 200px; max-height: none; margin: 0; }
+
 /* Lightbox: enlarged vehicle photo, click anywhere or Esc to close */
 .lightbox {
   max-width: 96vw; max-height: 96vh; padding: 0; border: 0; border-radius: var(--radius);
