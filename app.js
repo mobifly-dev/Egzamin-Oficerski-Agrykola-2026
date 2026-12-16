@@ -123,6 +123,8 @@
     const nested = screen !== 'screen-start';
     $('btn-back').hidden = !nested;
     $('topbar').classList.toggle('nested', nested);
+    // While a test is in progress: no pull-to-refresh and no text selection (see html.quiz-active in style.css).
+    document.documentElement.classList.toggle('quiz-active', screen === 'screen-quiz');
     window.scrollTo(0, 0);
   }
   function shuffle(arr) {
@@ -817,6 +819,14 @@
     // Any click inside the lightbox (photo or backdrop) closes it.
     $('lightbox').addEventListener('click', closeLightbox);
 
+    // Reloading mid-test loses the progress, so ask first. Browsers show their own generic text;
+    // iOS Safari ignores beforeunload, there only the CSS overscroll block applies.
+    window.addEventListener('beforeunload', (e) => {
+      if ($('screen-quiz').hidden || !state) return;
+      e.preventDefault();
+      e.returnValue = ''; // legacy browsers need returnValue set to show the prompt
+    });
+
     // Keyboard: A-D or 1-4 on the question screen
     document.addEventListener('keydown', (e) => {
       // While the photo is enlarged, keys must not answer a question the user cannot see.
@@ -846,7 +856,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.14.0';
+  const APP_VERSION = '1.14.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.

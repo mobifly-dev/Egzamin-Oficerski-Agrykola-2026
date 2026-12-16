@@ -23,6 +23,18 @@ body {
   line-height: 1.45;
 }
 
+/* Test in progress (class set in show()): block pull-to-refresh, which reloads the page and
+   resets the test, and block text selection / long-press callout. */
+html.quiz-active,
+html.quiz-active body {
+  overscroll-behavior-y: none;
+}
+html.quiz-active body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .topbar {
   display: flex;
   align-items: center;
