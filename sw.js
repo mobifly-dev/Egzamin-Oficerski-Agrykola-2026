@@ -10,7 +10,7 @@ const q = '?v=' + VERSION;
 // question; "image" is the older single-photo field.
 importScripts('vehicles.js' + q);
 const IMAGES = (self.VEHICLES || []).flatMap((v) => v.images || [v.image]).filter(Boolean).map((f) => f + q);
-const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'knowledge.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
+const FILES = ['./', 'index.html', 'style.css' + q, 'app.js' + q, 'questions.js' + q, 'vehicles.js' + q, 'patent.js' + q, 'knowledge.js' + q, 'manifest.webmanifest', 'icon.svg'].concat(IMAGES);
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' bypasses the HTTP cache (GitHub Pages sends max-age=600),

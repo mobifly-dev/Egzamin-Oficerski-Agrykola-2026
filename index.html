@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.14.1">
+  <link rel="stylesheet" href="style.css?v=1.15.0">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -91,6 +91,25 @@
         </button>
       </div>
 
+      <!-- Separate test: own questions (3 answers each), history and mistakes -->
+      <hr class="menu-sep">
+      <h2 class="menu-title">Patent Strzelecki (UoBiA, KK, bezpieczeństwo)</h2>
+      <p class="hint menu-source">Źródło: <a href="https://patentstrzelecki.eu/" target="_blank" rel="noopener">https://patentstrzelecki.eu/</a></p>
+      <div class="mode-list" data-bank="patent">
+        <button type="button" class="mode" data-mode="full">
+          <strong>Pełny test</strong>
+          <span>Wszystkie pytania ze wszystkich działów (<span id="count-patent"></span>)</span>
+        </button>
+        <button type="button" class="mode" data-mode="custom">
+          <strong>Test własny</strong>
+          <span>Wybierz działy, liczbę pytań i filtry.</span>
+        </button>
+        <button type="button" class="mode" data-mode="browse">
+          <strong>Wszystkie pytania i poprawne odpowiedzi</strong>
+          <span>Przegląd całej bazy do nauki, z wyszukiwarką.</span>
+        </button>
+      </div>
+
       <!-- Knowledge base: study material only (question + answer), no tests -->
       <hr class="menu-sep">
       <h2 class="menu-title">Baza wiedzy</h2>
@@ -139,6 +158,12 @@
         <ol id="history-list-vehicles" class="history"></ol>
         <button type="button" class="btn-link" id="history-clear-vehicles">Wyczyść historię</button>
       </div>
+
+      <div class="card" id="history-card-patent" hidden>
+        <h2>Ostatnie podejścia - Patent Strzelecki</h2>
+        <ol id="history-list-patent" class="history"></ol>
+        <button type="button" class="btn-link" id="history-clear-patent">Wyczyść historię</button>
+      </div>
     </section>
 
     <!-- Question screen -->
@@ -153,7 +178,7 @@
       <h2 class="q-text" id="q-text"></h2>
       <div class="q-gallery" id="q-gallery" hidden></div>
       <div class="answers" id="q-answers"></div>
-      <p class="hint">Klawiatura: A-D lub 1-4.</p>
+      <p class="hint" id="q-keys"></p>
     </section>
 
     <!-- Browse screen: all questions with correct answers -->
@@ -210,10 +235,11 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.14.1"></script>
-  <script src="vehicles.js?v=1.14.1"></script>
-  <script src="knowledge.js?v=1.14.1"></script>
-  <script src="app.js?v=1.14.1"></script>
+  <script src="questions.js?v=1.15.0"></script>
+  <script src="vehicles.js?v=1.15.0"></script>
+  <script src="patent.js?v=1.15.0"></script>
+  <script src="knowledge.js?v=1.15.0"></script>
+  <script src="app.js?v=1.15.0"></script>
   <script>
     // Recovery: when versioned assets failed to load (flaky network, broken SW cache), the page
     // shows unstyled with empty counters. Drop SW registrations and caches, then reload once.

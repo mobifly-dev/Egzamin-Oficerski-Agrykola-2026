@@ -94,6 +94,8 @@ main { max-width: 820px; margin: 0 auto; padding: 1rem; }
 /* Separate test (vehicles) below the officer exam modes */
 .menu-sep { border: 0; border-top: 2px solid var(--border); margin: 1.5rem 0 1rem; }
 .menu-title { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--accent); }
+.menu-source { margin: -.5rem 0 .75rem; font-size: .8rem; }
+.menu-source a { color: inherit; }
 
 fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
 legend { font-weight: 600; margin-bottom: .5rem; }

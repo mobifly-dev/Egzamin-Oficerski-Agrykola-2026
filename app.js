@@ -36,6 +36,17 @@
       searchHint: 'np. T-72, BTR, MiG',
       searchCorrectOnly: true,
       modePrefix: 'Pojazdy FR - '
+    },
+    patent: {
+      questions: window.PATENT || [],
+      history: 'tsw2026.patent.history',
+      wrongIds: 'tsw2026.patent.wrongIds',
+      sectionsLabel: 'Działy',
+      sectionLabel: 'Dział',
+      sectionAll: 'Wszystkie działy',
+      searchHint: 'np. pozwolenie, magazynek, strzelnica',
+      searchCorrectOnly: false,
+      modePrefix: 'Patent Strzelecki - '
     }
   };
   Object.keys(BANKS).forEach((id) => {
@@ -228,7 +239,9 @@
   // so the stored "correct" index always refers to the original order.
   function buildItems(questions) {
     return questions.map((q) => {
-      const order = settings.shuffleAnswers ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3];
+      // Number of answers depends on the bank: 4 (A-D), Patent Strzelecki has 3 (A-C).
+      const base = q.answers.map((a, i) => i);
+      const order = settings.shuffleAnswers ? shuffle(base) : base;
       return { q, order, chosen: null };
     });
   }
@@ -298,6 +311,8 @@
       b.addEventListener('click', () => choose(pos));
       box.appendChild(b);
     });
+    const n = item.order.length;
+    $('q-keys').textContent = 'Klawiatura: A-' + LETTERS[n - 1] + ' lub 1-' + n + '.';
     state.locked = false;
   }
 
@@ -764,6 +779,7 @@
   function init() {
     $('count-all').textContent = BANKS.tsw.questions.length;
     $('count-vehicles').textContent = BANKS.vehicles.questions.length;
+    $('count-patent').textContent = BANKS.patent.questions.length;
     bindSettings();
     bindBrowse();
     bindKnowledge();
@@ -827,7 +843,7 @@
       e.returnValue = ''; // legacy browsers need returnValue set to show the prompt
     });
 
-    // Keyboard: A-D or 1-4 on the question screen
+    // Keyboard: letters or digits of the visible answers on the question screen
     document.addEventListener('keydown', (e) => {
       // While the photo is enlarged, keys must not answer a question the user cannot see.
       if ($('lightbox').open) return;
@@ -845,7 +861,7 @@
       const k = e.key.toUpperCase();
       let pos = LETTERS.indexOf(k);
       if (pos < 0 && k >= '1' && k <= '4') pos = Number(k) - 1;
-      if (pos >= 0) choose(pos);
+      if (pos >= 0 && pos < state.items[state.index].order.length) choose(pos);
     });
 
     $('app-version').textContent = 'v' + APP_VERSION;
@@ -856,7 +872,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.14.1';
+  const APP_VERSION = '1.15.0';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
