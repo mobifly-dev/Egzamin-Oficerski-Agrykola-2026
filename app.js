@@ -872,7 +872,7 @@
 
   // --- service worker + update detection ---
   // Set by bump-version.sh together with version.json and ?v= in index.html.
-  const APP_VERSION = '1.15.0';
+  const APP_VERSION = '1.15.1';
   const VERSION_URL = 'version.json';
 
   // Offline cache only; update detection does not depend on the SW lifecycle.
@@ -919,18 +919,22 @@
   }
 
   // Always ask: an automatic reload would drop a running test or the result screen.
-  // Click: hide banner, drop every SW registration and cache, then load the page under
+  // Click: hide banner, drop this app's SW registration and caches, then load the page under
   // a new URL so neither the SW nor the HTTP cache can serve the old index.html.
+  // Gotcha: SW registrations and Cache Storage are shared by the whole origin, so on GitHub Pages
+  // other apps (/other-repo/) are listed here too. Touch only our own scope and cache prefix
+  // (same prefix as CACHE in sw.js), otherwise those apps lose their offline mode.
   async function hardReload() {
     $('update-banner').hidden = true;
     try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
+        const scope = new URL('./', location.href).href;
+        await Promise.all(regs.filter((r) => r.scope === scope).map((r) => r.unregister()));
       }
       if (window.caches) {
         const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
+        await Promise.all(keys.filter((k) => k.startsWith('tsw2026-')).map((k) => caches.delete(k)));
       }
     } catch (e) { /* reload anyway */ }
     location.replace(location.pathname + '?r=' + Date.now());
