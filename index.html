@@ -8,7 +8,7 @@
   <title>Egzamin Oficerski TSW - Agrykola 2026</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=1.15.1">
+  <link rel="stylesheet" href="style.css?v=1.15.2">
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -235,14 +235,16 @@
     <img id="lightbox-img" alt="Powiększone zdjęcie pojazdu">
   </dialog>
 
-  <script src="questions.js?v=1.15.1"></script>
-  <script src="vehicles.js?v=1.15.1"></script>
-  <script src="patent.js?v=1.15.1"></script>
-  <script src="knowledge.js?v=1.15.1"></script>
-  <script src="app.js?v=1.15.1"></script>
+  <script src="questions.js?v=1.15.2"></script>
+  <script src="vehicles.js?v=1.15.2"></script>
+  <script src="patent.js?v=1.15.2"></script>
+  <script src="knowledge.js?v=1.15.2"></script>
+  <script src="app.js?v=1.15.2"></script>
   <script>
     // Recovery: when versioned assets failed to load (flaky network, broken SW cache), the page
-    // shows unstyled with empty counters. Drop SW registrations and caches, then reload once.
+    // shows unstyled with empty counters. Drop this app's SW registration and caches, then reload once.
+    // Both are shared by the whole origin (other apps on GitHub Pages): touch only our own scope
+    // and cache prefix, same as hardReload in app.js.
     // The sessionStorage flag stops a loop when the network is really down.
     (function () {
       // style.css defines --accent; link.sheet is not enough (an error page also parses as a sheet).
@@ -253,9 +255,10 @@
       if (sessionStorage.getItem(key) || !location.protocol.startsWith('http')) return;
       sessionStorage.setItem(key, '1');
       var regs = navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : Promise.resolve([]);
-      regs.then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
+      var scope = new URL('./', location.href).href;
+      regs.then(function (rs) { return Promise.all(rs.filter(function (r) { return r.scope === scope; }).map(function (r) { return r.unregister(); })); })
         .then(function () { return window.caches ? caches.keys() : []; })
-        .then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+        .then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('tsw2026-') === 0; }).map(function (k) { return caches.delete(k); })); })
         .catch(function () { /* reload anyway */ })
         .then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
     })();
